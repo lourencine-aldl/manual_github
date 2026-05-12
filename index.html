@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Git para Power BI · Versionamento Profissional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+<style>
+:root{
+  --bg:#ffffff;
+  --bg-soft:#f6f8fa;
+  --bg-elev:#ffffff;
+  --bg-code:#f6f8fa;
+  --border:#d0d7de;
+  --border-soft:#e6ebf0;
+  --text:#1f2328;
+  --text-soft:#656d76;
+  --text-mute:#8b95a0;
+  --accent:#0052B4;
+  --accent-soft:#e6f0fc;
+  --accent-2:#D52B1E;
+  --accent-2-soft:#fde8e6;
+  --success:#1a7f37;
+  --success-soft:#dafbe1;
+  --danger:#cf222e;
+  --danger-soft:#ffebe9;
+  --warn:#9a6700;
+  --warn-soft:#fff8c5;
+  --info:#0052B4;
+  --info-soft:#e6f0fc;
+  --pbi:#F2C811;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.08);
+  --radius:12px;
+  --radius-sm:8px;
+  --gradient:linear-gradient(135deg,#0052B4 0%,#1E88E5 50%,#D52B1E 100%);
+  --gradient-cool:linear-gradient(135deg,#0052B4 0%,#1E88E5 100%);
+  --gradient-warm:linear-gradient(135deg,#D52B1E 0%,#FF6B5B 100%);
+}
+[data-theme="dark"]{
+  --bg:#0d1117;
+  --bg-soft:#161b22;
+  --bg-elev:#161b22;
+  --bg-code:#0d1117;
+  --border:#30363d;
+  --border-soft:#21262d;
+  --text:#e6edf3;
+  --text-soft:#9198a1;
+  --text-mute:#6e7681;
+  --accent:#4DA3FF;
+  --accent-soft:rgba(77,163,255,.14);
+  --accent-2:#FF6B5B;
+  --accent-2-soft:rgba(255,107,91,.14);
+  --success:#3fb950;
+  --success-soft:rgba(63,185,80,.15);
+  --danger:#f85149;
+  --danger-soft:rgba(248,81,73,.15);
+  --warn:#d29922;
+  --warn-soft:rgba(210,153,34,.15);
+  --info:#4DA3FF;
+  --info-soft:rgba(77,163,255,.14);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 4px 12px rgba(0,0,0,.4);
+  --shadow-lg:0 16px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  font-size:15px;
+  transition:background .3s,color .3s;
+}
+code,pre{font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px}
+
+/* HEADER */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--border-soft);
+  padding:12px 24px;
+  display:flex;align-items:center;gap:16px;
+}
+[data-theme="dark"] .topbar{background:rgba(13,17,23,.85)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--text);text-decoration:none;flex-shrink:0}
+.brand-logo{width:32px;height:32px;border-radius:8px;background:var(--gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px}
+.brand small{font-weight:400;color:var(--text-soft);font-size:12px;display:block;line-height:1.1}
+.search-wrap{flex:1;max-width:460px;margin-left:auto;position:relative}
+.search-input{
+  width:100%;
+  padding:8px 14px 8px 36px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--bg-soft);
+  color:var(--text);
+  font-size:13.5px;
+  font-family:inherit;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-mute);pointer-events:none}
+.toggle-group{display:flex;gap:4px;align-items:center}
+.btn-icon{
+  width:36px;height:36px;
+  border-radius:8px;border:1px solid var(--border);
+  background:var(--bg-soft);color:var(--text-soft);
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.profile-toggle{
+  display:inline-flex;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;
+}
+.profile-toggle button{
+  border:none;background:transparent;
+  padding:6px 14px;font-size:13px;font-weight:600;color:var(--text-soft);
+  cursor:pointer;border-radius:7px;transition:all .2s;font-family:inherit;
+  display:flex;align-items:center;gap:6px;
+}
+.profile-toggle button.active{background:var(--bg);color:var(--accent);box-shadow:var(--shadow-sm)}
+[data-theme="dark"] .profile-toggle button.active{background:var(--bg-elev);color:var(--accent)}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:280px 1fr;gap:0;max-width:1440px;margin:0 auto}
+.sidebar{
+  position:sticky;top:65px;
+  align-self:start;
+  height:calc(100vh - 65px);
+  overflow-y:auto;
+  padding:24px 16px 24px 24px;
+  border-right:1px solid var(--border-soft);
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.toc-section{margin-bottom:18px}
+.toc-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--text-mute);margin:0 8px 6px;
+  display:flex;align-items:center;gap:6px;
+}
+.toc-link{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px;border-radius:6px;
+  font-size:13.5px;color:var(--text-soft);
+  text-decoration:none;
+  border-left:2px solid transparent;
+  transition:all .15s;
+}
+.toc-link:hover{background:var(--bg-soft);color:var(--text)}
+.toc-link.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.toc-link .badge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:600}
+.badge-i{background:var(--success-soft);color:var(--success)}
+.badge-int{background:var(--info-soft);color:var(--info)}
+
+.main{padding:32px 48px 80px;max-width:980px;width:100%}
+
+/* HERO */
+.hero{
+  text-align:center;padding:48px 24px 32px;
+  border-radius:16px;
+  background:radial-gradient(ellipse at top,var(--accent-soft),transparent 70%);
+  margin-bottom:32px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 1px 1px,var(--border) 1px,transparent 0);
+  background-size:24px 24px;opacity:.4;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 70%);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 70%);
+  pointer-events:none;
+}
+.hero-content{position:relative;z-index:1}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--bg-elev);border:1px solid var(--border);
+  padding:5px 12px;border-radius:100px;font-size:12px;font-weight:600;color:var(--text-soft);
+  margin-bottom:16px;
+}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{
+  font-size:clamp(28px,4vw,44px);
+  font-weight:800;letter-spacing:-.025em;
+  background:var(--gradient);-webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-bottom:14px;line-height:1.15;
+}
+.hero p{font-size:16px;color:var(--text-soft);max-width:620px;margin:0 auto 24px}
+.hero-stats{display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:24px}
+.hero-stat{text-align:left}
+.hero-stat-num{font-size:24px;font-weight:800;color:var(--text);line-height:1}
+.hero-stat-label{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:4px}
+
+/* TYPOGRAPHY */
+h2{
+  font-size:26px;font-weight:700;
+  margin:48px 0 16px;letter-spacing:-.015em;
+  padding-bottom:8px;border-bottom:1px solid var(--border-soft);
+  display:flex;align-items:center;gap:10px;
+}
+h2 .num{
+  font-size:13px;color:#fff;background:var(--accent);
+  width:28px;height:28px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:700;
+}
+h3{font-size:19px;font-weight:700;margin:32px 0 12px;color:var(--text)}
+h4{font-size:15px;font-weight:600;margin:20px 0 8px;color:var(--text)}
+p{margin-bottom:14px;color:var(--text)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+ul,ol{margin:12px 0 16px 22px}
+li{margin-bottom:6px}
+
+/* CARDS & CALLOUTS */
+.callout{
+  border-left:4px solid var(--info);
+  background:var(--info-soft);
+  padding:14px 18px;
+  border-radius:8px;
+  margin:16px 0;
+  display:flex;gap:12px;align-items:flex-start;
+}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.danger{border-color:var(--danger);background:var(--danger-soft)}
+.callout.success{border-color:var(--success);background:var(--success-soft)}
+.callout svg{flex-shrink:0;margin-top:2px}
+.callout strong{display:block;margin-bottom:4px}
+.callout p:last-child{margin-bottom:0}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{
+  background:var(--bg-elev);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:18px;transition:all .2s;
+}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--accent-soft);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;margin-bottom:10px;
+}
+.card h4{margin-top:0;font-size:14px}
+.card p{font-size:13px;color:var(--text-soft);margin-bottom:0}
+
+/* CODE BLOCKS */
+pre{
+  background:var(--bg-code);border:1px solid var(--border-soft);
+  border-radius:var(--radius-sm);padding:14px 16px;
+  overflow-x:auto;margin:14px 0;position:relative;
+  line-height:1.55;
+}
+[data-theme="dark"] pre{background:#010409}
+pre code{color:var(--text);background:transparent;padding:0}
+:not(pre)>code{
+  background:var(--bg-soft);padding:2px 6px;border-radius:4px;
+  font-size:.88em;border:1px solid var(--border-soft);color:var(--accent);
+}
+.code-wrap{position:relative}
+.code-copy{
+  position:absolute;top:8px;right:8px;
+  padding:5px 10px;font-size:11px;font-weight:600;
+  background:var(--bg-elev);border:1px solid var(--border);color:var(--text-soft);
+  border-radius:6px;cursor:pointer;opacity:0;transition:all .15s;
+  display:flex;align-items:center;gap:4px;
+}
+.code-wrap:hover .code-copy{opacity:1}
+.code-copy:hover{color:var(--accent);border-color:var(--accent)}
+.code-copy.copied{color:var(--success);border-color:var(--success)}
+.code-lang{
+  position:absolute;top:8px;left:14px;
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--text-mute);
+}
+.code-wrap.has-lang pre{padding-top:30px}
+
+/* TOKEN COLORS (simple highlight) */
+.tk-key{color:#cf222e}
+.tk-str{color:#0a3069}
+.tk-cmt{color:#6e7781;font-style:italic}
+.tk-fn{color:#8250df}
+.tk-num{color:#0550ae}
+[data-theme="dark"] .tk-key{color:#ff7b72}
+[data-theme="dark"] .tk-str{color:#a5d6ff}
+[data-theme="dark"] .tk-cmt{color:#8b949e}
+[data-theme="dark"] .tk-fn{color:#d2a8ff}
+[data-theme="dark"] .tk-num{color:#79c0ff}
+
+/* TABLES */
+table{
+  width:100%;border-collapse:collapse;margin:16px 0;
+  border:1px solid var(--border-soft);border-radius:var(--radius-sm);overflow:hidden;
+  font-size:14px;
+}
+th{
+  background:var(--bg-soft);text-align:left;
+  padding:10px 14px;font-weight:600;font-size:13px;color:var(--text);
+  border-bottom:1px solid var(--border-soft);
+}
+td{padding:10px 14px;border-bottom:1px solid var(--border-soft);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg-soft)}
+
+/* PROFILE-SPECIFIC */
+[data-profile="iniciante"] .only-int{display:none!important}
+[data-profile="intermediario"] .only-ini{display:none!important}
+[data-profile="iniciante"] .toc-link[data-only="int"]{display:none!important}
+[data-profile="intermediario"] .toc-link[data-only="ini"]{display:none!important}
+.only-ini::before,.only-int::before{
+  content:'INICIANTE';display:inline-block;
+  font-size:10px;font-weight:700;letter-spacing:.05em;
+  background:var(--success-soft);color:var(--success);
+  padding:2px 8px;border-radius:100px;margin-bottom:8px;
+}
+.only-int::before{content:'INTERMEDIÁRIO';background:var(--info-soft);color:var(--info)}
+
+/* MERMAID & SVG ILLUSTRATIONS */
+.mermaid-wrap,.svg-wrap{
+  background:var(--bg-elev);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:28px 20px;margin:20px 0;
+  display:flex;justify-content:center;align-items:center;overflow-x:auto;
+  min-height:260px;
+}
+.mermaid{
+  font-family:'Inter',sans-serif!important;
+  width:100%;text-align:center;
+  min-width:600px;
+}
+.mermaid svg{
+  max-width:100%!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:240px;
+}
+.mermaid .nodeLabel,.mermaid .edgeLabel{font-size:14px!important}
+.svg-illust{max-width:100%;width:100%;height:auto;min-height:200px}
+.fig-caption{font-size:12px;color:var(--text-mute);text-align:center;margin-top:6px;font-style:italic}
+
+/* VS CODE MOCKUP */
+.vscode-window{
+  background:#1e1e1e;color:#cccccc;
+  border-radius:10px;overflow:hidden;
+  box-shadow:var(--shadow-lg);margin:20px 0;
+  font-family:'Segoe UI',sans-serif;font-size:12.5px;line-height:1.45;
+  border:1px solid #2d2d2d;
+}
+.vscode-titlebar{
+  background:#3c3c3c;padding:7px 14px;
+  display:flex;align-items:center;gap:6px;
+  border-bottom:1px solid #1e1e1e;
+}
+.vscode-titlebar .ttl{margin-left:14px;font-size:12px;color:#cccccc;letter-spacing:.02em}
+.vscode-body{display:grid;grid-template-columns:48px 320px 1fr;min-height:420px}
+.vscode-activity{
+  background:#181818;
+  display:flex;flex-direction:column;align-items:center;
+  padding:10px 0;gap:14px;
+  border-right:1px solid #2d2d2d;
+}
+.vscode-activity-icon{
+  width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+  color:#858585;border-left:2px solid transparent;cursor:default;
+  transition:color .15s;
+}
+.vscode-activity-icon.active{color:#fff;border-left-color:var(--accent)}
+.vscode-activity-icon .badge{
+  position:absolute;background:var(--accent-2);color:#fff;
+  width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  margin-left:18px;margin-top:14px;
+}
+.vscode-sidebar{
+  background:#181818;padding:10px 0;border-right:1px solid #2d2d2d;
+  overflow:hidden;
+}
+.vscode-sidebar-header{
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  color:#cccccc;padding:0 16px 8px;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.vscode-sidebar-header span:last-child{display:flex;gap:10px;color:#858585}
+.vscode-section{margin-bottom:6px}
+.vscode-section-title{
+  font-size:11px;font-weight:600;color:#cccccc;
+  padding:6px 16px 6px 24px;
+  display:flex;align-items:center;gap:6px;
+  background:transparent;
+}
+.vscode-section-title .icons{margin-left:auto;display:flex;gap:8px;color:#858585}
+.vscode-input{
+  margin:6px 14px 8px;padding:6px 10px;
+  background:#3c3c3c;border:1px solid #3c3c3c;color:#cccccc;
+  border-radius:3px;font-size:12px;font-family:inherit;width:calc(100% - 28px);
+}
+.vscode-input::placeholder{color:#858585}
+.vscode-commit-btn{
+  margin:0 14px 10px;padding:7px 14px;
+  background:var(--accent);color:#fff;border:none;border-radius:3px;
+  font-size:12px;font-weight:600;cursor:default;width:calc(100% - 28px);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.vscode-changes-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 16px;font-size:11.5px;color:#cccccc;font-weight:600;
+}
+.vscode-changes-count{
+  background:var(--accent);color:#fff;
+  padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700;
+}
+.vscode-file{
+  display:flex;align-items:center;gap:7px;
+  padding:3px 16px 3px 28px;font-size:12px;color:#cccccc;
+  cursor:default;
+}
+.vscode-file:hover{background:#2a2d2e}
+.vscode-file-icon{width:16px;height:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.vscode-file-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vscode-file-folder{color:#858585;font-size:11px;margin-left:6px}
+.vscode-file-status{
+  width:14px;text-align:center;font-size:11px;font-weight:700;flex-shrink:0;
+}
+.vs-m{color:#e2c08d}.vs-a{color:#73c991}.vs-d{color:#f85149}.vs-u{color:#73c991}
+.vscode-graph{
+  border-top:1px solid #2d2d2d;margin-top:10px;padding:10px 0;
+}
+.vscode-graph-header{
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;
+  color:#cccccc;padding:0 16px 8px;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;
+}
+.vscode-graph-row{
+  display:flex;align-items:center;gap:8px;padding:5px 16px;font-size:12px;color:#cccccc;
+}
+.vscode-graph-row .dot{
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--accent);background:transparent;
+}
+.vscode-graph-row .branch-tag{
+  background:rgba(77,163,255,.18);color:#4DA3FF;
+  padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.vscode-editor{
+  background:#1e1e1e;padding:0;display:flex;flex-direction:column;
+  border-left:1px solid #2d2d2d;min-width:0;
+}
+.vscode-tabs{
+  display:flex;background:#252526;border-bottom:1px solid #1e1e1e;
+}
+.vscode-tab{
+  padding:7px 14px;font-size:12px;color:#969696;
+  display:flex;align-items:center;gap:7px;
+  border-right:1px solid #1e1e1e;cursor:default;
+}
+.vscode-tab.active{background:#1e1e1e;color:#fff;border-top:1px solid var(--accent)}
+.vscode-editor-body{
+  padding:14px 18px;font-family:'JetBrains Mono','Consolas',monospace;
+  font-size:12.5px;line-height:1.65;color:#d4d4d4;flex:1;overflow:auto;
+}
+.vscode-line{display:flex;gap:18px}
+.vscode-lineno{color:#858585;text-align:right;width:24px;flex-shrink:0;user-select:none}
+.vscode-statusbar{
+  background:var(--accent);color:#fff;
+  padding:4px 14px;font-size:11px;
+  display:flex;align-items:center;gap:14px;
+}
+.vscode-statusbar svg{vertical-align:middle}
+
+/* TERMINAL MOCKUP */
+.terminal{
+  background:#0c0c0c;color:#cccccc;
+  border-radius:8px;padding:16px;margin:14px 0;
+  font-family:'JetBrains Mono','Cascadia Code',monospace;font-size:12.5px;line-height:1.6;
+  border:1px solid #2d2d2d;overflow-x:auto;
+  box-shadow:var(--shadow);
+}
+.terminal-header{
+  background:#0c0c0c;color:#969696;font-size:11px;font-weight:600;
+  padding:6px 14px;border-radius:8px 8px 0 0;border-bottom:1px solid #2d2d2d;
+  margin:-16px -16px 12px;display:flex;align-items:center;gap:8px;
+}
+.terminal-header .dot{width:9px;height:9px;border-radius:50%}
+.term-prompt{color:#73c991;font-weight:700}
+.term-path{color:#4DA3FF;font-weight:600}
+.term-cmd{color:#fff}
+.term-out{color:#cccccc;display:block;margin-left:0}
+.term-cmt{color:#6a737d;font-style:italic}
+.term-ok{color:#73c991}
+.term-err{color:#f85149}
+
+/* SIDE-BY-SIDE */
+.side-by-side{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0;
+}
+.side-card{
+  background:var(--bg-elev);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:16px;
+}
+.side-card h4{margin:0 0 10px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--accent)}
+.side-card.warm h4{color:var(--accent-2)}
+@media (max-width:900px){
+  .side-by-side{grid-template-columns:1fr}
+  .vscode-body{grid-template-columns:1fr}
+  .vscode-activity,.vscode-sidebar{display:none}
+}
+
+/* GITHUB DESKTOP MOCKUP */
+.gh-window{
+  background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;box-shadow:var(--shadow-lg);margin:20px 0;
+  font-size:12.5px;line-height:1.4;
+}
+.gh-titlebar{
+  background:var(--bg-soft);padding:8px 14px;
+  display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);
+}
+.gh-dot{width:11px;height:11px;border-radius:50%}
+.gh-dot.r{background:#ff5f57}
+.gh-dot.y{background:#febc2e}
+.gh-dot.g{background:#28c840}
+.gh-toolbar{
+  background:var(--bg-soft);
+  padding:10px 14px;display:flex;gap:8px;align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.gh-btn{
+  background:var(--bg-elev);border:1px solid var(--border);
+  padding:6px 12px;border-radius:6px;font-size:12px;color:var(--text);
+  display:flex;align-items:center;gap:6px;cursor:default;font-weight:500;
+}
+.gh-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gh-btn small{color:var(--text-mute);font-size:10px}
+.gh-body{display:grid;grid-template-columns:240px 1fr;min-height:240px}
+.gh-sidebar-panel{background:var(--bg-soft);padding:12px;border-right:1px solid var(--border)}
+.gh-tabs{display:flex;gap:0;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.gh-tab{padding:6px 12px;font-size:12px;font-weight:600;color:var(--text-soft);cursor:default;border-bottom:2px solid transparent}
+.gh-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.gh-file{display:flex;align-items:center;gap:8px;padding:5px 6px;font-size:12px;border-radius:4px}
+.gh-file:hover{background:var(--bg-elev)}
+.gh-check{width:14px;height:14px;border:1.5px solid var(--accent);border-radius:3px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.gh-status{margin-left:auto;font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px}
+.gh-status.m{background:var(--warn-soft);color:var(--warn)}
+.gh-status.a{background:var(--success-soft);color:var(--success)}
+.gh-status.d{background:var(--danger-soft);color:var(--danger)}
+.gh-content{padding:16px;background:var(--bg-elev)}
+.gh-commit-form{padding:10px;background:var(--bg-soft);border-top:1px solid var(--border)}
+.gh-commit-input{
+  width:100%;background:var(--bg-elev);border:1px solid var(--border);
+  border-radius:5px;padding:6px 10px;font-size:12px;color:var(--text);font-family:inherit;
+  margin-bottom:6px;
+}
+.gh-commit-btn{
+  width:100%;background:var(--success);color:#fff;border:none;
+  padding:8px;border-radius:5px;font-size:12px;font-weight:600;cursor:default;
+}
+
+/* STEPS */
+.steps{counter-reset:step;list-style:none;margin:18px 0;padding:0}
+.step{
+  counter-increment:step;
+  display:flex;gap:14px;padding:12px 0;
+  border-bottom:1px dashed var(--border-soft);position:relative;
+}
+.step:last-child{border-bottom:none}
+.step::before{
+  content:counter(step);flex-shrink:0;
+  width:30px;height:30px;border-radius:50%;
+  background:var(--gradient);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;
+}
+.step-content{flex:1;padding-top:3px}
+.step-content h4{margin:0 0 4px;font-size:14.5px}
+.step-content p{font-size:13.5px;color:var(--text-soft);margin-bottom:6px}
+
+/* BADGES */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:100px;font-size:11px;font-weight:600;
+  background:var(--bg-soft);color:var(--text-soft);border:1px solid var(--border-soft);
+}
+.tag.feat{background:var(--success-soft);color:var(--success);border-color:transparent}
+.tag.fix{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.tag.docs{background:var(--info-soft);color:var(--info);border-color:transparent}
+.tag.chore{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.tag.refactor{background:#f3e8ff;color:#6b21a8;border-color:transparent}
+.tag.style{background:#fce7f3;color:#9f1239;border-color:transparent}
+[data-theme="dark"] .tag.refactor{background:rgba(167,139,250,.2);color:#c4b5fd}
+[data-theme="dark"] .tag.style{background:rgba(244,114,182,.15);color:#f9a8d4}
+
+/* CHEATSHEET */
+.cheat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:18px 0}
+.cheat{
+  background:var(--bg-elev);border:1px solid var(--border-soft);
+  border-radius:var(--radius);padding:16px;
+}
+.cheat h4{margin:0 0 10px;display:flex;align-items:center;gap:8px;font-size:14px}
+.cheat-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--border-soft);font-size:12.5px}
+.cheat-row:first-of-type{border-top:none}
+.cheat-row code{font-size:12px;flex:1}
+.cheat-row span{color:var(--text-soft)}
+
+/* FOOTER */
+.footer{
+  margin-top:64px;padding:32px 24px;
+  border-top:1px solid var(--border-soft);
+  text-align:center;color:var(--text-mute);font-size:13px;
+}
+.footer a{color:var(--text-soft)}
+
+/* PROFILE BANNER */
+.profile-banner{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;border-radius:var(--radius);
+  background:linear-gradient(135deg,var(--accent-soft),transparent);
+  border:1px solid var(--border-soft);margin-bottom:24px;
+}
+.profile-banner-icon{
+  width:42px;height:42px;border-radius:10px;
+  background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.profile-banner h3{margin:0;font-size:15px}
+.profile-banner p{margin:0;font-size:13px;color:var(--text-soft)}
+
+/* MOBILE */
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:24px 18px 64px}
+  .search-wrap{display:none}
+  .gh-body{grid-template-columns:1fr}
+  .gh-sidebar-panel{border-right:none;border-bottom:1px solid var(--border)}
+}
+
+/* SCROLL ANIMATIONS */
+.fade-up{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* SEARCH HIDE */
+.search-hidden{display:none!important}
+.search-highlight{background:var(--warn-soft);padding:0 2px;border-radius:2px}
+</style>
+</head>
+<body data-profile="iniciante" data-theme="light">
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <a href="#top" class="brand">
+    <div class="brand-logo">G</div>
+    <div>Manual Git para Power BI<small>Versionamento profissional · v5</small></div>
+  </a>
+  <div class="search-wrap">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
+    <input type="text" id="searchInput" class="search-input" placeholder="Buscar no manual… (commit, branch, gitignore, rollback)">
+  </div>
+  <div class="profile-toggle" role="tablist" aria-label="Perfil">
+    <button id="btnIni" class="active" onclick="setProfile('iniciante')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7z"></path></svg>
+      Iniciante
+    </button>
+    <button id="btnInt" onclick="setProfile('intermediario')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+      Intermediário
+    </button>
+  </div>
+  <button class="btn-icon" onclick="toggleTheme()" id="themeBtn" title="Alternar tema (T)">
+    <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+    <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+  </button>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR / TOC -->
+  <aside class="sidebar" id="sidebar">
+    <div class="toc-section">
+      <div class="toc-title">Início</div>
+      <a href="#top" class="toc-link">Visão geral</a>
+      <a href="#conceitos" class="toc-link">Conceitos fundamentais</a>
+      <a href="#arquitetura" class="toc-link">Arquitetura PBI + Git</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-title">Setup inicial</div>
+      <a href="#instalar" class="toc-link">Instalar ferramentas</a>
+      <a href="#repo" class="toc-link">Criar o repositório</a>
+      <a href="#clonar" class="toc-link">Clonar o repositório</a>
+      <a href="#github-desktop-deep" class="toc-link" data-only="ini">GitHub Desktop a fundo <span class="badge badge-i">INI</span></a>
+      <a href="#vscode" class="toc-link" data-only="int">VS Code (Source Control) <span class="badge badge-int">INT</span></a>
+      <a href="#gitignore" class="toc-link">.gitignore para Power BI</a>
+      <a href="#primeiro-commit" class="toc-link">Primeiro commit</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-title">Trabalho diário</div>
+      <a href="#branches" class="toc-link">Branches</a>
+      <a href="#commits" class="toc-link">Commits</a>
+      <a href="#push-pull" class="toc-link">Push, Pull e Fetch</a>
+      <a href="#pr" class="toc-link">Pull Request &amp; Merge</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-title">Quando der erro</div>
+      <a href="#rollback" class="toc-link">Rollback &amp; recuperação</a>
+      <a href="#conflitos" class="toc-link">Conflitos comuns</a>
+      <a href="#erros" class="toc-link">Mensagens de erro</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-title">Power BI Service</div>
+      <a href="#publicar" class="toc-link">Publicação manual</a>
+      <a href="#publicar-auto" class="toc-link">Automação CI/CD</a>
+    </div>
+    <div class="toc-section">
+      <div class="toc-title">Referência</div>
+      <a href="#nomenclaturas" class="toc-link">Nomenclaturas</a>
+      <a href="#glossario" class="toc-link">Glossário PT/EN</a>
+      <a href="#templates" class="toc-link">Templates README</a>
+      <a href="#cheatsheet" class="toc-link">Cheatsheet</a>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-tag"><span class="dot"></span>Manual completo · Atualizado em 2026</span>
+        <h1>Versionamento Power BI<br>com Git &amp; GitHub</h1>
+        <p>Um padrão corporativo para versionar projetos <strong>.pbip</strong>, <strong>TMDL</strong> e relatórios Power BI usando GitHub Web, GitHub Desktop, VS Code e linha de comando — com fluxos para iniciantes e intermediários.</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="hero-stat-num">2</div><div class="hero-stat-label">Perfis de uso</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">14+</div><div class="hero-stat-label">Capítulos</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">50+</div><div class="hero-stat-label">Comandos</div></div>
+          <div class="hero-stat"><div class="hero-stat-num">100%</div><div class="hero-stat-label">PT-BR</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE BANNER -->
+    <div class="profile-banner">
+      <div class="profile-banner-icon">
+        <svg id="bannerIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7z"></path></svg>
+      </div>
+      <div>
+        <h3 id="bannerTitle">Você está no perfil Iniciante</h3>
+        <p id="bannerDesc">Foco em GitHub Desktop e GitHub Web. Use o toggle no topo para alternar para <strong>Intermediário</strong> (VS Code, PowerShell e Bash).</p>
+      </div>
+    </div>
+
+    <!-- ============ CONCEITOS ============ -->
+    <h2 id="conceitos"><span class="num">1</span> Conceitos fundamentais</h2>
+    <p>Antes de começar é importante entender o vocabulário básico. Estes termos aparecem em <strong>toda</strong> a interface do Git, do GitHub Desktop, do VS Code e do GitHub Web.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path></svg></div>
+        <h4>Repositório</h4>
+        <p>Pasta do projeto com histórico completo de versões. Pode ficar local (no PC) e remoto (no GitHub).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h6m6 0h6"></path></svg></div>
+        <h4>Commit</h4>
+        <p>Um marco salvo no histórico. Como uma "foto" da pasta naquele momento, com mensagem explicando o que mudou.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg></div>
+        <h4>Branch</h4>
+        <p>Linha de trabalho isolada. Permite testar sem afetar a versão principal (<code>main</code>).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></div>
+        <h4>Push</h4>
+        <p>Envia commits do PC para o GitHub. <strong>Sem push, ninguém vê suas mudanças.</strong></p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></div>
+        <h4>Pull</h4>
+        <p>Baixa do GitHub para o PC. Sempre faça <em>pull</em> antes de começar a trabalhar.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg></div>
+        <h4>Pull Request (PR)</h4>
+        <p>Pedido formal para fundir uma <em>branch</em> na <code>main</code>, com revisão por outra pessoa.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <div>
+        <strong>Regra de ouro</strong>
+        <p><code>Commit</code> salva localmente. <code>Push</code> envia para o GitHub. Quem só faz commit e esquece o push fica com tudo trancado no PC.</p>
+      </div>
+    </div>
+
+    <!-- ============ ARQUITETURA ============ -->
+    <h2 id="arquitetura"><span class="num">2</span> Arquitetura: Power BI + Git + Service</h2>
+    <p>Cada ferramenta tem um papel diferente. <strong>O GitHub não publica no Power BI Service automaticamente</strong> — ele apenas versiona o projeto.</p>
+
+    <div class="mermaid-wrap">
+      <pre class="mermaid">
+flowchart LR
+  A[👤 Você] -->|edita .pbip| B[💻 Power BI Desktop]
+  B -->|salva| C[📁 Pasta local]
+  C -->|commit + push| D[(☁️ GitHub)]
+  D -->|pull| C
+  C -->|publish| E[📊 Power BI Service]
+  E -->|consome| F[👥 Usuários finais]
+  D -.->|CI/CD opcional| E
+  style A fill:#6366f1,color:#fff
+  style D fill:#1f2328,color:#fff
+  style E fill:#F2C811,color:#000
+      </pre>
+    </div>
+    <p class="fig-caption">Fluxo conceitual: Git versiona código; Service entrega o relatório.</p>
+
+    <table>
+      <thead><tr><th>Ferramenta</th><th>Papel</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Power BI Desktop</strong></td><td>Desenvolver relatório e modelo (cria <code>.pbip</code>)</td></tr>
+        <tr><td><strong>Git + GitHub</strong></td><td>Versionar código, branches, commits, pull requests</td></tr>
+        <tr><td><strong>GitHub Desktop</strong></td><td>Interface visual do Git (perfil iniciante)</td></tr>
+        <tr><td><strong>VS Code</strong></td><td>Editor com Git embutido + revisão de TMDL/JSON</td></tr>
+        <tr><td><strong>Power BI Service</strong></td><td>Publicar, agendar atualização, distribuir</td></tr>
+        <tr><td><strong>Gateway</strong></td><td>Conectar Service a fontes de dados locais</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ============ INSTALAR ============ -->
+    <h2 id="instalar"><span class="num">3</span> Instalar as ferramentas</h2>
+
+    <div class="only-ini">
+      <p>Para o perfil Iniciante você precisa apenas de <strong>duas ferramentas</strong>:</p>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>GitHub Desktop</h4><p>Baixe em <a href="https://desktop.github.com/" target="_blank">desktop.github.com</a> e instale com sua conta GitHub.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Power BI Desktop</h4><p>Baixe na Microsoft Store ou em powerbi.microsoft.com e habilite o formato <strong>Power BI Project (.pbip)</strong> em <em>Arquivo › Opções › Visualizações</em>.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="only-int">
+      <p>Para o perfil Intermediário, instale o stack profissional completo. O <strong>VS Code</strong> é a ferramenta central — combina edição de TMDL/JSON, Git visual (Source Control) e terminal integrado.</p>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>Git for Windows</h4><p>Instale em <a href="https://git-scm.com/download/win" target="_blank">git-scm.com</a>. Inclui <strong>Git Bash</strong> e integração com PowerShell.</p>
+          <div class="code-wrap"><div class="code-lang">powershell</div><pre><code><span class="tk-cmt"># verificar instalação</span>
+git --version
+<span class="tk-cmt"># saída esperada: git version 2.45.x</span></code></pre></div>
+        </div></li>
+        <li class="step"><div class="step-content"><h4>Configurar identidade Git (uma vez só)</h4>
+          <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git config --global user.name <span class="tk-str">"Seu Nome"</span>
+git config --global user.email <span class="tk-str">"voce@empresa.com"</span>
+git config --global init.defaultBranch main
+git config --global core.autocrlf true
+git config --global pull.rebase false
+<span class="tk-cmt"># para Windows: prefere editor padrão do VS Code</span>
+git config --global core.editor <span class="tk-str">"code --wait"</span></code></pre></div>
+        </div></li>
+        <li class="step"><div class="step-content"><h4>VS Code + extensões</h4>
+          <p>Baixe em <a href="https://code.visualstudio.com" target="_blank">code.visualstudio.com</a>. Extensões essenciais para o stack PBI + Git:</p>
+          <table>
+            <thead><tr><th>Extensão</th><th>Para que serve</th></tr></thead>
+            <tbody>
+              <tr><td><strong>GitLens</strong></td><td>Mostra blame, autoria e histórico inline em cada linha</td></tr>
+              <tr><td><strong>Git Graph</strong></td><td>Visualiza o gráfico de commits e branches em árvore</td></tr>
+              <tr><td><strong>Git History</strong></td><td>Histórico amigável de arquivos individuais</td></tr>
+              <tr><td><strong>TMDL</strong> (powerbi-tools)</td><td>Syntax highlight para arquivos de modelo semântico</td></tr>
+              <tr><td><strong>Power BI Studio</strong></td><td>Suporte ampliado a PBIP/PBIR</td></tr>
+              <tr><td><strong>Better TOML</strong> / <strong>YAML</strong></td><td>Para arquivos de configuração e CI/CD</td></tr>
+            </tbody>
+          </table>
+          <div class="code-wrap"><div class="code-lang">powershell</div><pre><code><span class="tk-cmt"># instalar extensões via terminal (após VS Code estar no PATH)</span>
+code --install-extension eamodio.gitlens
+code --install-extension mhutchie.git-graph
+code --install-extension donjayamanne.githistory</code></pre></div>
+        </div></li>
+        <li class="step"><div class="step-content"><h4>Autenticação no GitHub</h4>
+          <p>Duas opções (escolha uma):</p>
+          <ul>
+            <li><strong>Personal Access Token (PAT)</strong> — recomendado para começar. Gere em <em>github.com → Settings → Developer settings → Personal access tokens</em>. Cole quando o Git pedir senha.</li>
+            <li><strong>SSH Key</strong> — mais profissional. Gere com <code>ssh-keygen -t ed25519 -C "voce@empresa.com"</code> e adicione a chave pública em <em>github.com → Settings → SSH keys</em>.</li>
+          </ul>
+        </div></li>
+        <li class="step"><div class="step-content"><h4>Power BI Desktop com PBIP habilitado</h4><p><em>Arquivo › Opções › Visualizações › Power BI Project (.pbip)</em>. Reinicie o Power BI após habilitar.</p></div></li>
+      </ol>
+
+      <div class="callout success">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <div>
+          <strong>Atalhos de teclado essenciais no VS Code</strong>
+          <ul style="margin:6px 0 0 18px">
+            <li><code>Ctrl + Shift + G</code> → abre o painel <strong>Controle do Código-Fonte</strong></li>
+            <li><code>Ctrl + `</code> → abre o terminal integrado (PowerShell/Bash)</li>
+            <li><code>Ctrl + Enter</code> (no painel SCM) → confirma o commit</li>
+            <li><code>Ctrl + Shift + P</code> → paleta de comandos (digite <em>Git:</em> para ver tudo)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CRIAR REPO ============ -->
+    <h2 id="repo"><span class="num">4</span> Criar o repositório</h2>
+
+    <div class="callout success">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      <div><strong>Recomendação oficial:</strong> Crie sempre <strong>primeiro no GitHub Web</strong>, marque como <strong>Private</strong>, adicione um README inicial e só então clone para o computador. Isso evita 90% dos erros de configuração.</div>
+    </div>
+
+    <ol class="steps">
+      <li class="step"><div class="step-content"><h4>Acesse github.com</h4><p>Faça login e clique no botão verde <strong>New repository</strong> no canto superior direito.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Preencha os campos</h4>
+        <ul>
+          <li><strong>Repository name:</strong> <code>relatorio-vendas-powerbi</code> (sem espaços, kebab-case)</li>
+          <li><strong>Description:</strong> breve descrição do relatório</li>
+          <li><strong>Visibility:</strong> ✅ <strong>Private</strong></li>
+          <li><strong>Initialize:</strong> ✅ Add a README file</li>
+          <li><strong>.gitignore template:</strong> deixe em branco (vamos criar um customizado)</li>
+        </ul>
+      </div></li>
+      <li class="step"><div class="step-content"><h4>Clique em Create repository</h4><p>Pronto. Agora seu repositório existe na nuvem com a branch <code>main</code> já criada.</p></div></li>
+    </ol>
+
+    <!-- ============ CLONAR ============ -->
+    <h2 id="clonar"><span class="num">5</span> Clonar o repositório</h2>
+
+    <div class="only-ini">
+      <h3>No GitHub Desktop</h3>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>File › Clone repository…</h4></div></li>
+        <li class="step"><div class="step-content"><h4>Aba GitHub.com</h4><p>Selecione o repositório recém-criado da lista.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Local path</h4><p>Escolha a pasta do PC. Sugestão: <code>C:\Projetos\PowerBI\</code></p></div></li>
+        <li class="step"><div class="step-content"><h4>Clone</h4><p>Pronto — uma cópia local foi criada e já está conectada ao GitHub.</p></div></li>
+      </ol>
+
+      <!-- Mockup GitHub Desktop -->
+      <div class="gh-window">
+        <div class="gh-titlebar">
+          <span class="gh-dot r"></span><span class="gh-dot y"></span><span class="gh-dot g"></span>
+          <span style="margin-left:10px;color:var(--text-soft);font-size:11px">GitHub Desktop</span>
+        </div>
+        <div class="gh-toolbar">
+          <div class="gh-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"></path></svg>Current repository<small>relatorio-vendas-powerbi</small></div>
+          <div class="gh-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>Current branch<small>main</small></div>
+          <div class="gh-btn primary" style="margin-left:auto"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>Push origin</div>
+        </div>
+        <div class="gh-body">
+          <div class="gh-sidebar-panel">
+            <div class="gh-tabs">
+              <div class="gh-tab active">Changes <span style="background:var(--accent);color:#fff;padding:0 5px;border-radius:8px;margin-left:4px">3</span></div>
+              <div class="gh-tab">History</div>
+            </div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📄 .gitignore</span><span class="gh-status a">A</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📁 Vendas.Report/</span><span class="gh-status a">A</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📄 Vendas.pbip</span><span class="gh-status a">A</span></div>
+          </div>
+          <div class="gh-content">
+            <div style="font-size:12px;color:var(--text-soft);margin-bottom:8px">3 changed files</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--bg-soft);padding:10px;border-radius:6px;border:1px solid var(--border)">
+              <div style="color:var(--success)">+ # Vendas Power BI</div>
+              <div style="color:var(--success)">+ Projeto de análise de vendas mensais.</div>
+              <div style="color:var(--success)">+ </div>
+              <div style="color:var(--success)">+ ## Como abrir</div>
+              <div style="color:var(--success)">+ 1. Abrir Vendas.pbip no Power BI Desktop</div>
+            </div>
+          </div>
+        </div>
+        <div class="gh-commit-form">
+          <input class="gh-commit-input" type="text" value="chore: estrutura inicial do projeto Power BI" disabled>
+          <button class="gh-commit-btn">Commit to main</button>
+        </div>
+      </div>
+      <p class="fig-caption">Mockup da tela do GitHub Desktop após clonar e adicionar arquivos.</p>
+    </div>
+
+    <div class="only-int">
+      <h3>Via terminal (PowerShell ou Bash)</h3>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git clone https://github.com/<span class="tk-str">empresa</span>/<span class="tk-str">relatorio-vendas-powerbi</span>.git
+<span class="tk-key">cd</span> relatorio-vendas-powerbi
+git status</code></pre></div>
+
+      <h3>Via VS Code</h3>
+      <ol>
+        <li>Pressione <code>Ctrl+Shift+P</code> e digite <strong>Git: Clone</strong></li>
+        <li>Cole a URL HTTPS do repositório</li>
+        <li>Escolha a pasta local</li>
+        <li>Aceite "Open repository"</li>
+      </ol>
+    </div>
+
+    <!-- ============ GITHUB DESKTOP DEEP DIVE (INICIANTE) ============ -->
+    <div class="only-ini">
+      <h2 id="github-desktop-deep"><span class="num">6</span> GitHub Desktop a fundo</h2>
+      <p>Para o perfil Iniciante, o <strong>GitHub Desktop</strong> é a ferramenta principal. Ele esconde a complexidade do Git por trás de botões claros, permitindo que você commite, troque de branch e faça push sem decorar comandos. Toda a documentação oficial está em <a href="https://docs.github.com/pt/desktop/overview/about-github-desktop" target="_blank">docs.github.com/pt/desktop</a>.</p>
+
+      <h3>O que é o GitHub Desktop</h3>
+      <p>É um aplicativo gratuito da Microsoft/GitHub que conecta o seu PC ao GitHub. Funciona como um <em>tradutor visual</em>: você clica em botões e ele executa comandos Git por baixo. Ideal para quem trabalha com Power BI Project (<code>.pbip</code>), arquivos TMDL, README e quer evitar terminal.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h4>Visual e clicável</h4>
+          <p>Vê o que mudou em cada arquivo, marca o que vai entrar no commit, escreve a mensagem e clica para enviar.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <h4>Histórico cronológico</h4>
+          <p>Aba <em>History</em> mostra cada commit em ordem, quem fez, quando e o que mudou linha por linha.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg></div>
+          <h4>Branches sem dor</h4>
+          <p>Criar e trocar de branch é um clique. O Git Desktop pergunta o que fazer com mudanças não commitadas.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <h4>Push/Pull com 1 clique</h4>
+          <p>Botão grande no topo. Indica setas para cima/baixo dizendo se você está atrás ou à frente do remoto.</p>
+        </div>
+      </div>
+
+      <h3>Anatomia da janela</h3>
+      <p>A interface tem três grandes áreas:</p>
+      <ol>
+        <li><strong>Barra de topo</strong> com três botões: <code>Current repository</code> (qual projeto), <code>Current branch</code> (qual ramo), <code>Push origin / Pull origin / Fetch origin</code> (sincronizar)</li>
+        <li><strong>Painel esquerdo</strong> com duas abas: <code>Changes</code> (alterações ainda não commitadas) e <code>History</code> (commits já feitos)</li>
+        <li><strong>Painel direito</strong> mostra o diff do arquivo selecionado, lado a lado ou inline</li>
+      </ol>
+
+      <div class="gh-window">
+        <div class="gh-titlebar">
+          <span class="gh-dot r"></span><span class="gh-dot y"></span><span class="gh-dot g"></span>
+          <span style="margin-left:10px;color:var(--text-soft);font-size:11px">GitHub Desktop · relatorio-vendas-powerbi</span>
+        </div>
+        <div class="gh-toolbar">
+          <div class="gh-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-6l-2-2H5a2 2 0 0 0-2 2z"/></svg>Current repository<small>relatorio-vendas-powerbi</small></div>
+          <div class="gh-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg>Current branch<small>feature/dashboard-vendas</small></div>
+          <div class="gh-btn primary" style="margin-left:auto"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>Push origin <small style="color:#dbeafe">↑ 2</small></div>
+        </div>
+        <div class="gh-body">
+          <div class="gh-sidebar-panel">
+            <div class="gh-tabs">
+              <div class="gh-tab active">Changes <span style="background:var(--accent);color:#fff;padding:0 5px;border-radius:8px;margin-left:4px">5</span></div>
+              <div class="gh-tab">History</div>
+            </div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📄 Vendas.pbip</span><span class="gh-status m">M</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📊 page-vendas.json</span><span class="gh-status a">A</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>🔷 model.tmdl</span><span class="gh-status m">M</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>📝 README.md</span><span class="gh-status m">M</span></div>
+            <div class="gh-file"><span class="gh-check">✓</span><span>🔶 faturamento.tmdl</span><span class="gh-status a">A</span></div>
+          </div>
+          <div class="gh-content">
+            <div style="font-size:12px;color:var(--text-soft);margin-bottom:8px">Diff de model.tmdl</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--bg-soft);padding:10px;border-radius:6px;border:1px solid var(--border)">
+              <div style="color:var(--text-mute)">  measure 'Faturamento Mensal' = </div>
+              <div style="color:var(--danger)">- &nbsp;&nbsp;&nbsp;&nbsp;SUM(Vendas[Valor])</div>
+              <div style="color:var(--success)">+ &nbsp;&nbsp;&nbsp;&nbsp;CALCULATE(</div>
+              <div style="color:var(--success)">+ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SUMX(Vendas, Vendas[Quantidade] * Vendas[ValorUnit]),</div>
+              <div style="color:var(--success)">+ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DATESMTD(Calendar[Date])</div>
+              <div style="color:var(--success)">+ &nbsp;&nbsp;&nbsp;&nbsp;)</div>
+            </div>
+          </div>
+        </div>
+        <div class="gh-commit-form">
+          <input class="gh-commit-input" type="text" value="feat: corrige cálculo de faturamento mensal usando SUMX" disabled>
+          <button class="gh-commit-btn">Commit to feature/dashboard-vendas</button>
+        </div>
+      </div>
+      <p class="fig-caption">GitHub Desktop com 5 alterações em uma branch de trabalho.</p>
+
+      <h3>Os botões mais importantes (e quando clicar)</h3>
+      <table>
+        <thead><tr><th>Botão</th><th>Em inglês</th><th>O que faz</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td>📁 Repositório atual</td><td>Current repository</td><td>Lista todos os repos clonados, troca entre eles</td><td>Trabalho em vários projetos PBI</td></tr>
+          <tr><td>🌿 Branch atual</td><td>Current branch</td><td>Lista branches; permite criar/trocar</td><td>Sempre antes de começar trabalho novo</td></tr>
+          <tr><td>⬆️ Enviar</td><td>Push origin</td><td>Manda commits do PC para o GitHub</td><td>Ao terminar de trabalhar</td></tr>
+          <tr><td>⬇️ Baixar</td><td>Pull origin</td><td>Baixa atualizações do GitHub</td><td>Antes de começar (pega trabalho dos colegas)</td></tr>
+          <tr><td>🔄 Consultar</td><td>Fetch origin</td><td>Verifica se há novidades sem aplicar</td><td>Para ver se vale fazer pull</td></tr>
+          <tr><td>📤 Publicar branch</td><td>Publish branch</td><td>Cria a branch nova no GitHub remoto</td><td>Primeira vez que envia uma branch</td></tr>
+          <tr><td>📜 Histórico</td><td>History</td><td>Lista cronológica de commits</td><td>Ver o que já foi feito; reverter</td></tr>
+          <tr><td>📝 Alterações</td><td>Changes</td><td>Arquivos modificados ainda não commitados</td><td>Antes de cada commit</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Fluxo do dia a dia (visual)</h3>
+      <div class="mermaid-wrap">
+        <pre class="mermaid">
+flowchart LR
+  A[🌅 Início do dia] --> B[Fetch origin]
+  B --> C{Há mudanças<br/>no remoto?}
+  C -->|sim| D[Pull origin]
+  C -->|não| E[Current branch]
+  D --> E
+  E --> F[Trabalhar no<br/>Power BI Desktop]
+  F --> G[Aba Changes<br/>revisa diffs]
+  G --> H[Mensagem<br/>do commit]
+  H --> I[Commit to branch]
+  I --> J[Push origin]
+  J --> K[🌙 Fim do dia]
+  style A fill:#0052B4,color:#fff
+  style K fill:#1a7f37,color:#fff
+  style I fill:#4DA3FF,color:#fff
+  style J fill:#D52B1E,color:#fff
+        </pre>
+      </div>
+
+      <h3>Trocando de branch com mudanças abertas</h3>
+      <p>Esta é uma das situações mais comuns. Você está editando em uma branch e precisa trocar para outra. O GitHub Desktop pergunta:</p>
+
+      <div class="side-by-side">
+        <div class="side-card">
+          <h4>🟦 Leave my changes on main</h4>
+          <p style="font-size:13px"><strong>Deixar as alterações na branch atual</strong>. Use quando você não quer levar esse trabalho para a outra branch — vai voltar nele depois.</p>
+        </div>
+        <div class="side-card warm">
+          <h4>🟥 Bring my changes to nova-branch</h4>
+          <p style="font-size:13px"><strong>Levar as alterações junto</strong>. Use quando você quer continuar o mesmo trabalho na nova branch (ex.: você criou na branch errada e quer mudar).</p>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        <div><strong>Regra prática:</strong> Se você está em dúvida, faça commit primeiro (mesmo que com mensagem genérica) e só depois troque de branch. É mais seguro.</div>
+      </div>
+
+      <h3>Indicadores no botão Push/Pull</h3>
+      <p>Os números ao lado do botão dizem onde você está:</p>
+      <ul>
+        <li><code>↑ 3</code> = você tem 3 commits locais que ainda não foram enviados (faça <strong>Push</strong>)</li>
+        <li><code>↓ 2</code> = há 2 commits no GitHub que você ainda não baixou (faça <strong>Pull</strong>)</li>
+        <li><code>↑ 3 ↓ 2</code> = histórico divergiu — Pull primeiro, resolva conflito se houver, depois Push</li>
+        <li><strong>Sem números</strong> = está tudo sincronizado</li>
+      </ul>
+
+      <h3>Recursos oficiais (links docs.github.com)</h3>
+      <table>
+        <thead><tr><th>Tópico</th><th>Link</th></tr></thead>
+        <tbody>
+          <tr><td>Sobre o GitHub Desktop</td><td><a href="https://docs.github.com/pt/desktop/overview/about-github-desktop" target="_blank">docs.github.com/pt/desktop/overview</a></td></tr>
+          <tr><td>Instalar e autenticar</td><td><a href="https://docs.github.com/pt/desktop/installing-and-authenticating-to-github-desktop/installing-github-desktop" target="_blank">installing-github-desktop</a></td></tr>
+          <tr><td>Adicionar repositório</td><td><a href="https://docs.github.com/pt/desktop/adding-and-cloning-repositories/cloning-a-repository-from-github-to-github-desktop" target="_blank">cloning-a-repository</a></td></tr>
+          <tr><td>Trabalhar com branches</td><td><a href="https://docs.github.com/pt/desktop/making-changes-in-a-branch/managing-branches-in-github-desktop" target="_blank">managing-branches</a></td></tr>
+          <tr><td>Fazer commits</td><td><a href="https://docs.github.com/pt/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop" target="_blank">committing-and-reviewing</a></td></tr>
+          <tr><td>Push e Pull</td><td><a href="https://docs.github.com/pt/desktop/making-changes-in-a-branch/pushing-changes-to-github-from-github-desktop" target="_blank">pushing-changes-to-github</a></td></tr>
+          <tr><td>Reverter um commit</td><td><a href="https://docs.github.com/pt/desktop/managing-commits/reverting-a-commit-in-github-desktop" target="_blank">reverting-a-commit</a></td></tr>
+          <tr><td>Atalhos de teclado</td><td><a href="https://docs.github.com/pt/desktop/overview/keyboard-shortcuts" target="_blank">keyboard-shortcuts</a></td></tr>
+        </tbody>
+      </table>
+
+      <h3>Atalhos de teclado úteis (Windows)</h3>
+      <div class="cheat-grid">
+        <div class="cheat">
+          <h4>Repositórios e branches</h4>
+          <div class="cheat-row"><code>Ctrl + T</code><span>Trocar de repositório</span></div>
+          <div class="cheat-row"><code>Ctrl + B</code><span>Trocar de branch</span></div>
+          <div class="cheat-row"><code>Ctrl + Shift + N</code><span>Nova branch</span></div>
+          <div class="cheat-row"><code>Ctrl + N</code><span>Novo repositório</span></div>
+        </div>
+        <div class="cheat">
+          <h4>Commits e sincronização</h4>
+          <div class="cheat-row"><code>Ctrl + Enter</code><span>Confirmar commit</span></div>
+          <div class="cheat-row"><code>Ctrl + P</code><span>Push origin</span></div>
+          <div class="cheat-row"><code>Ctrl + Shift + P</code><span>Pull origin</span></div>
+          <div class="cheat-row"><code>F5</code><span>Atualizar (refresh)</span></div>
+        </div>
+        <div class="cheat">
+          <h4>Navegação</h4>
+          <div class="cheat-row"><code>Ctrl + 1</code><span>Aba Changes</span></div>
+          <div class="cheat-row"><code>Ctrl + 2</code><span>Aba History</span></div>
+          <div class="cheat-row"><code>Ctrl + Shift + A</code><span>Mostrar mudanças no Explorer</span></div>
+          <div class="cheat-row"><code>Ctrl + Shift + G</code><span>Mostrar no GitHub</span></div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><strong>Dica:</strong> No menu <em>View → Show in Explorer</em> você abre a pasta do projeto direto no Windows Explorer. Útil para encontrar o <code>.pbip</code> rapidamente.</div>
+      </div>
+    </div>
+
+    <!-- ============ VS CODE (INTERMEDIÁRIO) ============ -->
+    <div class="only-int">
+      <h2 id="vscode"><span class="num">6</span> VS Code — IDE para o fluxo intermediário</h2>
+      <p>O VS Code combina três coisas que você precisa no dia a dia: <strong>editor de código</strong> (TMDL, JSON, README), <strong>controle de código-fonte visual</strong> (Source Control / SCM) e <strong>terminal integrado</strong> (PowerShell ou Bash). Você pode usar tudo por GUI, tudo por terminal, ou misturar.</p>
+
+      <h3>Anatomia do painel Controle do Código-Fonte</h3>
+      <p>Abra com <code>Ctrl + Shift + G</code>. É o ícone com duas bolinhas e uma linha (3º na barra de atividades).</p>
+
+      <div class="vscode-window">
+        <div class="vscode-titlebar">
+          <span class="gh-dot r"></span><span class="gh-dot y"></span><span class="gh-dot g"></span>
+          <span class="ttl">relatorio-vendas-powerbi — VS Code</span>
+        </div>
+        <div class="vscode-body">
+          <div class="vscode-activity">
+            <div class="vscode-activity-icon" title="Explorer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="vscode-activity-icon" title="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </div>
+            <div class="vscode-activity-icon active" title="Source Control">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+              <span class="badge">71</span>
+            </div>
+            <div class="vscode-activity-icon" title="Run">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <div class="vscode-activity-icon" title="Extensions">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+          </div>
+          <div class="vscode-sidebar">
+            <div class="vscode-sidebar-header">
+              <span>CONTROLE DO CÓDIGO-FONTE</span>
+              <span>···</span>
+            </div>
+            <div class="vscode-section">
+              <div class="vscode-section-title">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 9 12 15 18 9"/></svg>
+                ALTERAÇÕES
+                <div class="icons">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                </div>
+              </div>
+              <input class="vscode-input" placeholder="Mensagem (Ctrl+Enter para confirmar)" value="feat: adiciona medida de faturamento mensal" readonly>
+              <button class="vscode-commit-btn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                Confirmação
+              </button>
+              <div class="vscode-changes-header">
+                <span>Alterações</span>
+                <span class="vscode-changes-count">7</span>
+              </div>
+              <div class="vscode-file"><span class="vscode-file-icon">📄</span><span class="vscode-file-name">Vendas.pbip</span><span class="vscode-file-status vs-m">M</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">📋</span><span class="vscode-file-name">.gitignore</span><span class="vscode-file-status vs-m">M</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">📝</span><span class="vscode-file-name">README.md</span><span class="vscode-file-status vs-m">M</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">🔷</span><span class="vscode-file-name">model.tmdl</span><span class="vscode-file-folder">SemanticModel/definition</span><span class="vscode-file-status vs-m">M</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">🔶</span><span class="vscode-file-name">faturamento.tmdl</span><span class="vscode-file-folder">tables</span><span class="vscode-file-status vs-a">U</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">📊</span><span class="vscode-file-name">report.json</span><span class="vscode-file-folder">Report/definition</span><span class="vscode-file-status vs-m">M</span></div>
+              <div class="vscode-file"><span class="vscode-file-icon">🎨</span><span class="vscode-file-name">page-vendas.json</span><span class="vscode-file-folder">pages</span><span class="vscode-file-status vs-a">U</span></div>
+            </div>
+            <div class="vscode-graph">
+              <div class="vscode-graph-header">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 9 12 15 18 9"/></svg>
+                GRÁFICO
+                <span style="margin-left:auto;color:#858585;font-size:10px">Automático</span>
+              </div>
+              <div class="vscode-graph-row">
+                <span class="dot"></span>
+                <span style="font-size:11.5px">feat: medida de faturamento</span>
+                <span class="branch-tag">⌥ feature/medida-fat</span>
+              </div>
+              <div class="vscode-graph-row">
+                <span class="dot" style="background:var(--accent)"></span>
+                <span style="font-size:11.5px">chore: estrutura inicial</span>
+                <span class="branch-tag" style="background:rgba(213,43,30,.18);color:#FF6B5B">⌂ main</span>
+              </div>
+            </div>
+          </div>
+          <div class="vscode-editor">
+            <div class="vscode-tabs">
+              <div class="vscode-tab active">📄 model.tmdl <span style="color:#e2c08d">●</span></div>
+              <div class="vscode-tab">📋 .gitignore</div>
+            </div>
+            <div class="vscode-editor-body">
+              <div class="vscode-line"><span class="vscode-lineno">12</span><span style="color:#569cd6">measure</span> <span style="color:#9cdcfe">'Faturamento Mensal'</span> = </div>
+              <div class="vscode-line"><span class="vscode-lineno">13</span>    <span style="color:#dcdcaa">CALCULATE</span>(</div>
+              <div class="vscode-line"><span class="vscode-lineno">14</span>        <span style="color:#dcdcaa">SUMX</span>( Vendas, Vendas[Quantidade] * Vendas[ValorUnit] ),</div>
+              <div class="vscode-line"><span class="vscode-lineno">15</span>        <span style="color:#dcdcaa">DATESMTD</span>( <span style="color:#9cdcfe">Calendar</span>[Date] )</div>
+              <div class="vscode-line"><span class="vscode-lineno">16</span>    )</div>
+              <div class="vscode-line" style="background:rgba(115,201,145,.08)"><span class="vscode-lineno" style="color:#73c991">+17</span><span style="color:#569cd6">    formatString</span>: <span style="color:#ce9178">"R$ #,##0.00"</span></div>
+              <div class="vscode-line" style="background:rgba(115,201,145,.08)"><span class="vscode-lineno" style="color:#73c991">+18</span><span style="color:#569cd6">    displayFolder</span>: <span style="color:#ce9178">"Indicadores"</span></div>
+            </div>
+            <div class="vscode-statusbar">
+              <span style="display:flex;align-items:center;gap:5px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg> feature/medida-fat</span>
+              <span>↑ 1 ↓ 0</span>
+              <span>⊘ 0</span>
+              <span style="margin-left:auto">UTF-8</span>
+              <span>TMDL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fig-caption">Painel <em>Controle do Código-Fonte</em> do VS Code com 7 alterações em um projeto PBIP.</p>
+
+      <h3>Os dois caminhos: GUI vs Terminal</h3>
+      <p>No VS Code você pode fazer a mesma operação de duas formas. <strong>Use o que for mais rápido em cada momento.</strong></p>
+
+      <div class="side-by-side">
+        <div class="side-card">
+          <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg> Source Control (GUI)</h4>
+          <ol style="margin:6px 0 0 16px;font-size:13px">
+            <li>Salve os arquivos no Power BI Desktop</li>
+            <li>Volte para o VS Code, abra <code>Ctrl + Shift + G</code></li>
+            <li>Veja a lista de <strong>Alterações</strong> com cada arquivo marcado <code>M</code> (modified), <code>U</code> (untracked) ou <code>D</code> (deleted)</li>
+            <li>Clique no <strong>+</strong> ao lado de cada arquivo para fazer <em>stage</em> (ou no <strong>+</strong> do cabeçalho para todos)</li>
+            <li>Digite a mensagem do commit no campo do topo</li>
+            <li>Clique em <strong>Confirmação</strong> (ou <code>Ctrl + Enter</code>)</li>
+            <li>Clique no botão <strong>···</strong> → <strong>Push</strong> (ou na nuvem na barra de status)</li>
+          </ol>
+        </div>
+        <div class="side-card warm">
+          <h4><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> Terminal integrado</h4>
+          <p style="font-size:13px;margin-bottom:8px">Abra com <code>Ctrl + `</code>. Mesma operação:</p>
+<div class="terminal" style="margin-top:8px">
+<span class="term-prompt">PS</span> <span class="term-path">~\projeto-vendas</span><span class="term-prompt"> &gt;</span> <span class="term-cmd">git status</span>
+<span class="term-out">  modified:   model.tmdl</span>
+<span class="term-out">  modified:   .gitignore</span>
+<span class="term-out">  untracked:  faturamento.tmdl</span>
+
+<span class="term-prompt">PS</span> <span class="term-path">~\projeto-vendas</span><span class="term-prompt"> &gt;</span> <span class="term-cmd">git add .</span>
+<span class="term-prompt">PS</span> <span class="term-path">~\projeto-vendas</span><span class="term-prompt"> &gt;</span> <span class="term-cmd">git commit -m "feat: medida fat"</span>
+<span class="term-ok">[feature/medida-fat 4a3c2b1] feat: medida fat</span>
+<span class="term-prompt">PS</span> <span class="term-path">~\projeto-vendas</span><span class="term-prompt"> &gt;</span> <span class="term-cmd">git push</span>
+</div>
+        </div>
+      </div>
+
+      <h3>Significado de cada letra ao lado do arquivo</h3>
+      <table>
+        <thead><tr><th>Letra</th><th>Significado</th><th>O que isso quer dizer</th></tr></thead>
+        <tbody>
+          <tr><td><span class="vs-m" style="font-weight:700">M</span></td><td>Modified</td><td>Arquivo já existia e foi alterado</td></tr>
+          <tr><td><span class="vs-u" style="font-weight:700">U</span></td><td>Untracked</td><td>Arquivo novo, ainda não está sendo versionado</td></tr>
+          <tr><td><span class="vs-a" style="font-weight:700">A</span></td><td>Added (staged)</td><td>Arquivo novo já no <em>stage</em>, pronto para commit</td></tr>
+          <tr><td><span class="vs-d" style="font-weight:700">D</span></td><td>Deleted</td><td>Arquivo foi apagado</td></tr>
+          <tr><td><span style="color:#e2c08d;font-weight:700">R</span></td><td>Renamed</td><td>Arquivo foi renomeado</td></tr>
+          <tr><td><span style="color:#e2c08d;font-weight:700">!</span></td><td>Conflict</td><td>Conflito de merge — resolver antes de commitar</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Ações rápidas no painel Source Control</h3>
+      <table>
+        <thead><tr><th>Ícone</th><th>Ação</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td>✓</td><td><strong>Commit</strong> (Confirmação)</td><td>Cria o commit com a mensagem digitada</td></tr>
+          <tr><td>↻</td><td><strong>Refresh</strong></td><td>Reler estado dos arquivos do disco</td></tr>
+          <tr><td>+</td><td><strong>Stage all</strong></td><td>Marca todos os arquivos para o próximo commit</td></tr>
+          <tr><td>−</td><td><strong>Unstage</strong></td><td>Remove o arquivo do <em>stage</em></td></tr>
+          <tr><td>↺</td><td><strong>Discard</strong></td><td>Descarta as alterações (cuidado, não tem volta!)</td></tr>
+          <tr><td>···</td><td><strong>More actions</strong></td><td>Push, Pull, Fetch, Sync, Stash, Branch, Checkout to…</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Painel Gráfico (Git Graph)</h3>
+      <p>Logo abaixo das alterações, com a extensão <strong>Git Graph</strong> instalada, você vê a árvore de commits. Cada bolinha colorida é um commit; as etiquetas mostram em qual branch cada commit está. Clique com botão direito sobre um commit para reverter, criar branch ou fazer cherry-pick.</p>
+
+      <div class="callout">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><strong>Dica de produtividade:</strong> use a paleta de comandos (<code>Ctrl + Shift + P</code>) e digite <code>Git:</code> — você vê <strong>todas</strong> as operações Git disponíveis (mais de 60). Ex.: <code>Git: Checkout to…</code>, <code>Git: Stash</code>, <code>Git: Cherry Pick…</code>, <code>Git: Fetch</code>, <code>Git: Rebase Branch…</code></div>
+      </div>
+
+      <h3>Workflow recomendado no VS Code (passo a passo)</h3>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>Abrir a pasta do projeto</h4><p><code>Ctrl + K, Ctrl + O</code> ou <em>Arquivo → Abrir Pasta</em>. Selecione a raiz do repositório clonado.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Atualizar antes de começar</h4><p>No painel SCM, clique em <strong>···</strong> → <strong>Pull</strong> (ou no terminal: <code>git pull</code>).</p></div></li>
+        <li class="step"><div class="step-content"><h4>Criar branch de trabalho</h4><p>Clique no nome da branch na barra de status (canto inferior esquerdo) → <strong>Create new branch…</strong> → digite <code>feature/dashboard-vendas</code>.</p>
+          <div class="terminal">
+<span class="term-cmt"># equivalente no terminal</span>
+<span class="term-prompt">PS &gt;</span> <span class="term-cmd">git checkout -b feature/dashboard-vendas</span>
+          </div>
+        </div></li>
+        <li class="step"><div class="step-content"><h4>Trabalhar no Power BI Desktop</h4><p>Abra o <code>.pbip</code>, faça as alterações, salve. Os arquivos <code>.tmdl</code> e <code>.json</code> serão atualizados em disco.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Revisar o diff no VS Code</h4><p>Volte para o VS Code. Clique em cada arquivo modificado no painel SCM — abre o diff lado a lado com a versão anterior. <strong>Confira que não está commitando lixo</strong> (cache, bookmarks).</p></div></li>
+        <li class="step"><div class="step-content"><h4>Commit + Push</h4><p>Mensagem no padrão (<code>feat: …</code>) → <code>Ctrl + Enter</code> → clique no ícone de nuvem para fazer push.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Abrir Pull Request</h4><p>Clique no link que aparece como notificação, ou abra o GitHub Web manualmente. (Com a extensão <em>GitHub Pull Requests</em>, dá pra abrir o PR sem sair do VS Code.)</p></div></li>
+      </ol>
+
+      <h3>Configurações do VS Code recomendadas para PBI</h3>
+      <p>Adicione no <code>.vscode/settings.json</code> do projeto (ou nas configurações globais):</p>
+      <div class="code-wrap"><div class="code-lang">json</div><pre><code>{
+  <span class="tk-str">"git.autofetch"</span>: <span class="tk-key">true</span>,
+  <span class="tk-str">"git.confirmSync"</span>: <span class="tk-key">false</span>,
+  <span class="tk-str">"git.enableSmartCommit"</span>: <span class="tk-key">true</span>,
+  <span class="tk-str">"git.postCommitCommand"</span>: <span class="tk-str">"push"</span>,
+  <span class="tk-str">"git.suggestSmartCommit"</span>: <span class="tk-key">false</span>,
+  <span class="tk-str">"scm.defaultViewMode"</span>: <span class="tk-str">"tree"</span>,
+  <span class="tk-str">"diffEditor.ignoreTrimWhitespace"</span>: <span class="tk-key">false</span>,
+  <span class="tk-str">"files.eol"</span>: <span class="tk-str">"\n"</span>,
+  <span class="tk-str">"files.exclude"</span>: {
+    <span class="tk-str">"**/*.pbix"</span>: <span class="tk-key">true</span>,
+    <span class="tk-str">"**/cache.abf"</span>: <span class="tk-key">true</span>,
+    <span class="tk-str">"**/localSettings.json"</span>: <span class="tk-key">true</span>
+  }
+}</code></pre></div>
+    </div>
+
+    <!-- ============ GITIGNORE ============ -->
+    <h2 id="gitignore"><span class="num">7</span> .gitignore para Power BI</h2>
+
+    <div class="callout danger">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      <div><strong>Atenção crítica:</strong> O <code>.gitignore</code> deve estar pronto <strong>antes</strong> do primeiro commit. Se você commitar arquivos errados (como <code>.pbix</code> ou cache), eles entram no histórico e dão trabalho para remover depois.</div>
+    </div>
+
+    <h3>O que <strong>deve</strong> ser versionado</h3>
+    <table>
+      <thead><tr><th>Arquivo</th><th>O que é</th></tr></thead>
+      <tbody>
+        <tr><td><code>*.pbip</code></td><td>Arquivo de projeto Power BI (texto)</td></tr>
+        <tr><td><code>**/definition/**/*.tmdl</code></td><td>Modelo semântico em TMDL</td></tr>
+        <tr><td><code>**/definition/**/*.json</code></td><td>Metadados do projeto</td></tr>
+        <tr><td><code>*.pbir</code></td><td>Definição do relatório</td></tr>
+        <tr><td><code>*.pbism</code></td><td>Definição do modelo semântico</td></tr>
+        <tr><td><code>README.md</code></td><td>Documentação</td></tr>
+        <tr><td><code>.gitignore</code></td><td>Este próprio arquivo</td></tr>
+      </tbody>
+    </table>
+
+    <h3>O que <strong>NÃO</strong> deve ser versionado</h3>
+    <p>Crie o arquivo <code>.gitignore</code> na raiz do projeto com este conteúdo:</p>
+
+    <div class="code-wrap"><div class="code-lang">gitignore</div><button class="code-copy" onclick="copyCode(this)">📋 Copiar</button><pre><code><span class="tk-cmt"># ============================================
+# .gitignore — Power BI Project (PBIP/TMDL)
+# ============================================
+
+# Power BI - não versionar PBIX no repo principal</span>
+*.pbix
+
+<span class="tk-cmt"># Configurações locais / cache</span>
+**/localSettings.json
+**/.pbi/localSettings.json
+**/*.abf
+**/cache.abf
+**/*.tmp
+**/*.temp
+
+<span class="tk-cmt"># Bookmarks e artefatos de sessão</span>
+**/*.bookmark.json
+**/*bookmark*.json
+
+<span class="tk-cmt"># Arquivos de sistema</span>
+.DS_Store
+Thumbs.db
+desktop.ini
+
+<span class="tk-cmt"># Ambiente de desenvolvimento</span>
+.vscode/settings.json
+.env
+*.log
+
+<span class="tk-cmt"># Backups locais</span>
+backup/
+_bkp/
+*.bak</code></pre></div>
+
+    <div class="callout warn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg>
+      <div>
+        <strong>Já commitou um .pbix por engano?</strong>
+        <p>Adicionar ao <code>.gitignore</code> depois <strong>não</strong> remove o arquivo do histórico. Use:</p>
+        <div class="code-wrap"><pre><code>git rm --cached caminho/do/arquivo.pbix
+git commit -m <span class="tk-str">"chore: remove pbix do versionamento"</span>
+git push</code></pre></div>
+      </div>
+    </div>
+
+    <!-- ============ PRIMEIRO COMMIT ============ -->
+    <h2 id="primeiro-commit"><span class="num">8</span> Primeiro commit</h2>
+
+    <p>O primeiro commit é especial: ele <strong>nasce na <code>main</code></strong> e contém apenas a estrutura limpa do projeto. Depois disso, todo trabalho do dia a dia acontece em <em>branches</em>.</p>
+
+    <div class="mermaid-wrap">
+      <pre class="mermaid">
+gitGraph
+  commit id: "init: README"
+  commit id: "chore: estrutura inicial"
+  branch feature/dashboard-vendas
+  checkout feature/dashboard-vendas
+  commit id: "feat: cria página"
+  commit id: "feat: medidas DAX"
+  checkout main
+  merge feature/dashboard-vendas
+  branch fix/relacionamento
+  commit id: "fix: produto x venda"
+  checkout main
+  merge fix/relacionamento
+      </pre>
+    </div>
+    <p class="fig-caption">Linha do tempo: primeiro commit na main, depois sempre branches.</p>
+
+    <h3>Checklist antes do primeiro commit</h3>
+    <ol>
+      <li>✅ Salvou o projeto no formato <code>.pbip</code></li>
+      <li>✅ Criou o <code>.gitignore</code> com o template acima</li>
+      <li>✅ Conferiu que <strong>não há</strong> <code>.pbix</code>, <code>cache.abf</code>, <code>localSettings.json</code> na lista de mudanças</li>
+      <li>✅ A mensagem do commit segue o padrão</li>
+    </ol>
+
+    <h3>Mensagem recomendada</h3>
+    <div class="code-wrap"><pre><code>chore: estrutura inicial do projeto Power BI</code></pre></div>
+
+    <div class="only-ini">
+      <h3>Como fazer no GitHub Desktop</h3>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>Aba Changes</h4><p>Confira os arquivos listados. Marque o checkbox apenas dos que devem entrar.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Escreva a mensagem</h4><p>No campo de baixo: <code>chore: estrutura inicial do projeto Power BI</code></p></div></li>
+        <li class="step"><div class="step-content"><h4>Commit to main</h4><p>Clique no botão verde.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Push origin</h4><p><strong>Obrigatório</strong> — clique no botão no topo. Sem isso, nada vai para o GitHub.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="only-int">
+      <h3>Via terminal</h3>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code><span class="tk-cmt"># 1. Conferir o que vai entrar</span>
+git status
+
+<span class="tk-cmt"># 2. Adicionar tudo o que não está no .gitignore</span>
+git add .
+
+<span class="tk-cmt"># 3. Criar o commit</span>
+git commit -m <span class="tk-str">"chore: estrutura inicial do projeto Power BI"</span>
+
+<span class="tk-cmt"># 4. Enviar para o GitHub</span>
+git push</code></pre></div>
+    </div>
+
+    <!-- ============ BRANCHES ============ -->
+    <h2 id="branches"><span class="num">9</span> Branches</h2>
+
+    <p>Depois do primeiro commit, <strong>nunca trabalhe direto na <code>main</code></strong>. Crie uma branch para cada assunto.</p>
+
+    <h3>Quando criar uma branch nova</h3>
+    <table>
+      <thead><tr><th>Tipo</th><th>Quando usar</th><th>Exemplo</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag feat">feature/</span></td><td>Nova funcionalidade, página, medida</td><td><code>feature/dashboard-vendas</code></td></tr>
+        <tr><td><span class="tag fix">fix/</span></td><td>Correção de bug, cálculo, relacionamento</td><td><code>fix/calculo-margem-bruta</code></td></tr>
+        <tr><td><span class="tag chore">chore/</span></td><td>Ajuste técnico, gitignore, organização</td><td><code>chore/ajuste-gitignore</code></td></tr>
+        <tr><td><span class="tag docs">docs/</span></td><td>Documentação, README</td><td><code>docs/atualiza-readme</code></td></tr>
+        <tr><td><span class="tag refactor">refactor/</span></td><td>Reorganização sem mudar regra</td><td><code>refactor/medidas-receita</code></td></tr>
+        <tr><td><span class="tag style">hotfix/</span></td><td>Correção urgente em produção</td><td><code>hotfix/erro-publicacao</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <div><strong>Posso ter vários commits na mesma branch?</strong> Sim. Se forem do mesmo assunto, continue na mesma branch. Crie outra quando o assunto principal mudar.</div>
+    </div>
+
+    <div class="only-ini">
+      <h3>Criar branch no GitHub Desktop</h3>
+      <ol class="steps">
+        <li class="step"><div class="step-content"><h4>Clique em Current branch</h4><p>No topo da janela, clique no nome da branch atual (geralmente <code>main</code>).</p></div></li>
+        <li class="step"><div class="step-content"><h4>New branch</h4><p>Botão azul no fundo do menu.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Digite o nome</h4><p>Ex: <code>feature/dashboard-vendas</code> — use <code>/</code> para separar tipo e descrição.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Create branch</h4><p>Pronto, você já está nela. Faça suas alterações no Power BI e volte para commitar.</p></div></li>
+        <li class="step"><div class="step-content"><h4>Publish branch</h4><p>Após o primeiro commit, clique em <strong>Publish branch</strong> para enviar a branch ao GitHub.</p></div></li>
+      </ol>
+
+      <div class="callout warn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg>
+        <div>
+          <strong>Trocando de branch com mudanças não commitadas?</strong>
+          <p>O GitHub Desktop pergunta:</p>
+          <ul>
+            <li><strong>Leave my changes on main</strong> = deixar as mudanças na branch atual</li>
+            <li><strong>Bring my changes to nova-branch</strong> = levar as mudanças para a nova branch</li>
+          </ul>
+          <p>Use a primeira se você não quer levar esse trabalho. Use a segunda se quer continuar na nova branch.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="only-int">
+      <h3>Comandos PowerShell e Bash</h3>
+      <div class="cheat-grid">
+        <div class="cheat">
+          <h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg>Criar e mudar para nova branch</h4>
+          <div class="cheat-row"><code>git checkout -b feature/dashboard-vendas</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Listar branches locais</h4>
+          <div class="cheat-row"><code>git branch</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Listar todas (incluindo remotas)</h4>
+          <div class="cheat-row"><code>git branch -a</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Trocar de branch</h4>
+          <div class="cheat-row"><code>git checkout main</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Primeiro push da branch</h4>
+          <div class="cheat-row"><code>git push -u origin feature/dashboard-vendas</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Renomear branch atual</h4>
+          <div class="cheat-row"><code>git branch -m novo-nome</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Deletar branch local</h4>
+          <div class="cheat-row"><code>git branch -d feature/antiga</code></div>
+        </div>
+        <div class="cheat">
+          <h4>Deletar branch remota</h4>
+          <div class="cheat-row"><code>git push origin --delete feature/antiga</code></div>
+        </div>
+      </div>
+
+      <h3>Sequência completa em uma branch nova</h3>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code><span class="tk-cmt"># 1. Atualizar a main</span>
+git checkout main
+git pull
+
+<span class="tk-cmt"># 2. Criar branch nova a partir da main atualizada</span>
+git checkout -b feature/dashboard-vendas
+
+<span class="tk-cmt"># 3. (editar arquivos no Power BI Desktop, salvar)</span>
+
+<span class="tk-cmt"># 4. Commit + push</span>
+git add .
+git commit -m <span class="tk-str">"feat: cria página de análise de vendas"</span>
+git push -u origin feature/dashboard-vendas</code></pre></div>
+    </div>
+
+    <!-- ============ COMMITS ============ -->
+    <h2 id="commits"><span class="num">10</span> Commits — padrão profissional</h2>
+
+    <h3>Formato</h3>
+    <div class="code-wrap"><pre><code>tipo: descrição objetiva no imperativo</code></pre></div>
+
+    <h3>Tipos disponíveis</h3>
+    <div class="card-grid">
+      <div class="card"><span class="tag feat">feat:</span><h4 style="margin-top:8px">Nova funcionalidade</h4><p><code>feat: adiciona página de vendas</code></p></div>
+      <div class="card"><span class="tag fix">fix:</span><h4 style="margin-top:8px">Correção de erro</h4><p><code>fix: corrige cálculo de margem</code></p></div>
+      <div class="card"><span class="tag docs">docs:</span><h4 style="margin-top:8px">Documentação</h4><p><code>docs: atualiza README</code></p></div>
+      <div class="card"><span class="tag chore">chore:</span><h4 style="margin-top:8px">Ajuste técnico</h4><p><code>chore: ajusta gitignore</code></p></div>
+      <div class="card"><span class="tag refactor">refactor:</span><h4 style="margin-top:8px">Reorganizar sem mudar regra</h4><p><code>refactor: reorganiza medidas DAX</code></p></div>
+      <div class="card"><span class="tag style">style:</span><h4 style="margin-top:8px">Ajuste visual/layout</h4><p><code>style: ajusta cores do painel</code></p></div>
+    </div>
+
+    <h3>Exemplos prontos para copiar</h3>
+    <table>
+      <thead><tr><th>Situação</th><th>Mensagem de commit</th></tr></thead>
+      <tbody>
+        <tr><td>Criou nova página</td><td><code>feat: adiciona página de análise de vendas</code></td></tr>
+        <tr><td>Criou medida nova</td><td><code>feat: cria medida de faturamento mensal</code></td></tr>
+        <tr><td>Adicionou coluna calculada</td><td><code>feat: adiciona coluna de status do pedido</code></td></tr>
+        <tr><td>Adicionou segmentação</td><td><code>feat: adiciona segmentação por ano e mês</code></td></tr>
+        <tr><td>Corrigiu relacionamento</td><td><code>fix: corrige relacionamento entre produto e venda</code></td></tr>
+        <tr><td>Corrigiu DAX</td><td><code>fix: ajusta cálculo de margem bruta</code></td></tr>
+        <tr><td>Corrigiu filtro</td><td><code>fix: corrige filtro de data no relatório</code></td></tr>
+        <tr><td>Atualizou README</td><td><code>docs: revisa README do projeto</code></td></tr>
+        <tr><td>Adicionou gitignore</td><td><code>chore: adiciona gitignore para arquivos Power BI</code></td></tr>
+        <tr><td>Reorganizou pastas</td><td><code>chore: reorganiza estrutura de pastas</code></td></tr>
+        <tr><td>Reorganizou medidas</td><td><code>refactor: reorganiza medidas de receita</code></td></tr>
+        <tr><td>Ajuste de cores</td><td><code>style: corrige cores do painel</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout success">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <div>
+        <strong>Boas práticas de commit</strong>
+        <ul style="margin:8px 0 0 18px">
+          <li>Um commit = um objetivo</li>
+          <li>Descrição em <strong>minúsculas</strong>, no imperativo (<em>adiciona</em>, não <em>adicionei</em>)</li>
+          <li>Tamanho ideal: até 72 caracteres na primeira linha</li>
+          <li>Se a branch é <code>feature/X</code>, comece os commits com <code>feat:</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ PUSH PULL ============ -->
+    <h2 id="push-pull"><span class="num">11</span> Push, Pull e Fetch</h2>
+
+    <div class="svg-wrap">
+      <svg class="svg-illust" viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gradLocal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+          <linearGradient id="gradRemote" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2328"/><stop offset="1" stop-color="#374151"/></linearGradient>
+        </defs>
+        <!-- Local -->
+        <rect x="40" y="60" width="220" height="120" rx="14" fill="url(#gradLocal)"/>
+        <text x="150" y="100" font-family="Inter" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">💻 Local (PC)</text>
+        <text x="150" y="125" font-family="JetBrains Mono" font-size="11" fill="#e0e7ff" text-anchor="middle">working dir + commits</text>
+        <text x="150" y="150" font-family="Inter" font-size="11" fill="#c7d2fe" text-anchor="middle">GitHub Desktop / VS Code</text>
+        <!-- Remote -->
+        <rect x="440" y="60" width="220" height="120" rx="14" fill="url(#gradRemote)"/>
+        <text x="550" y="100" font-family="Inter" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">☁️ Remoto (GitHub)</text>
+        <text x="550" y="125" font-family="JetBrains Mono" font-size="11" fill="#9ca3af" text-anchor="middle">origin/main</text>
+        <text x="550" y="150" font-family="Inter" font-size="11" fill="#d1d5db" text-anchor="middle">github.com/empresa/...</text>
+        <!-- Push arrow -->
+        <path d="M 270 95 Q 350 60 430 95" fill="none" stroke="var(--success,#1a7f37)" stroke-width="2.5" marker-end="url(#arrR)"/>
+        <text x="350" y="58" font-family="Inter" font-size="13" font-weight="700" fill="var(--success,#1a7f37)" text-anchor="middle">push →</text>
+        <!-- Pull arrow -->
+        <path d="M 430 145 Q 350 180 270 145" fill="none" stroke="var(--info,#0969da)" stroke-width="2.5" marker-end="url(#arrL)"/>
+        <text x="350" y="200" font-family="Inter" font-size="13" font-weight="700" fill="var(--info,#0969da)" text-anchor="middle">← pull</text>
+        <defs>
+          <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--success,#1a7f37)"/></marker>
+          <marker id="arrL" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--info,#0969da)"/></marker>
+        </defs>
+      </svg>
+    </div>
+
+    <table>
+      <thead><tr><th>Comando</th><th>O que faz</th><th>Quando usar</th></tr></thead>
+      <tbody>
+        <tr><td><code>git push</code></td><td>Envia commits locais → GitHub</td><td>Após cada commit que você quer publicar</td></tr>
+        <tr><td><code>git pull</code></td><td>Baixa mudanças → integra na branch local</td><td>Antes de começar a trabalhar</td></tr>
+        <tr><td><code>git fetch</code></td><td>Verifica se há novidades sem aplicar</td><td>Quando quer só conferir antes de baixar</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg>
+      <div><strong>Pull NÃO volta versão antiga.</strong> Pull só traz coisas novas do remoto. Para voltar no histórico, veja a seção de <a href="#rollback">Rollback</a>.</div>
+    </div>
+
+    <!-- ============ PR ============ -->
+    <h2 id="pr"><span class="num">12</span> Pull Request &amp; Merge</h2>
+
+    <p>O Pull Request (PR) é o pedido formal para fundir uma <em>branch</em> de trabalho na <code>main</code>. Em equipes, ele permite revisão e discussão antes da junção.</p>
+
+    <ol class="steps">
+      <li class="step"><div class="step-content"><h4>Faça push da sua branch</h4><p>No GitHub Desktop: <strong>Push origin</strong>. No terminal: <code>git push -u origin feature/...</code></p></div></li>
+      <li class="step"><div class="step-content"><h4>Abra o GitHub Web</h4><p>Vá ao seu repositório. Aparece uma faixa amarela: <em>Compare &amp; pull request</em>.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Preencha o PR</h4>
+        <ul>
+          <li><strong>Título:</strong> mesmo padrão do commit (<code>feat: adiciona dashboard de vendas</code>)</li>
+          <li><strong>Descrição:</strong> contexto do que mudou + screenshots se possível</li>
+          <li><strong>Reviewers:</strong> marque colega(s) que revisarão</li>
+        </ul>
+      </div></li>
+      <li class="step"><div class="step-content"><h4>Aguarde aprovação</h4><p>Ajuste o que for sugerido com novos commits na mesma branch.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Merge pull request</h4><p>Após aprovação, clique no botão verde. Use <strong>Squash and merge</strong> para histórico limpo.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Delete branch</h4><p>O GitHub oferece deletar a branch após o merge. Aceite — mantém o repo organizado.</p></div></li>
+    </ol>
+
+    <!-- ============ ROLLBACK ============ -->
+    <h2 id="rollback"><span class="num">13</span> Rollback &amp; recuperação de erros</h2>
+
+    <p>Errou algo? Calma — o Git tem várias formas de voltar atrás. A escolha depende de <strong>onde</strong> está o erro.</p>
+
+    <div class="card-grid">
+      <div class="card" style="border-left:4px solid var(--success)">
+        <h4>🟢 Commit ainda local</h4>
+        <p><strong>Não fez push?</strong> Use <code>Undo commit</code> ou <code>git reset</code>. É seguro porque só afeta seu PC.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--warn)">
+        <h4>🟡 Commit já publicado</h4>
+        <p><strong>Já fez push?</strong> Use <code>Revert</code>. Cria um <em>novo commit</em> que desfaz o anterior, sem alterar o histórico.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--danger)">
+        <h4>🔴 Voltar a um ponto antigo</h4>
+        <p>Use <code>Reset to commit</code> com cuidado — pode apagar commits posteriores. Em equipe, evite.</p>
+      </div>
+    </div>
+
+    <div class="only-ini">
+      <h3>No GitHub Desktop</h3>
+      <p>Vá em <strong>History</strong>, clique com botão direito no commit:</p>
+
+      <table>
+        <thead><tr><th>Opção</th><th>O que faz</th><th>Quando usar</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Undo commit…</strong></td><td>Desfaz commit local; arquivos voltam para Changes</td><td>Acabou de commitar e percebeu erro, ainda não fez push</td></tr>
+          <tr><td><strong>Revert changes in commit</strong></td><td>Cria novo commit que desfaz o anterior</td><td>Commit já está no GitHub</td></tr>
+          <tr><td><strong>Reset to commit…</strong></td><td>Move a branch para um commit antigo</td><td>Casos avançados, individual; evite em equipe</td></tr>
+          <tr><td><strong>Checkout commit</strong></td><td>Inspeciona commit antigo sem mudar branch</td><td>Quero só ver como estava</td></tr>
+          <tr><td><strong>Amend commit…</strong></td><td>Edita o último commit (mensagem ou arquivos)</td><td>Errei a mensagem do último commit</td></tr>
+          <tr><td><strong>Create branch from commit</strong></td><td>Cria nova branch a partir de um ponto antigo</td><td>Quero recuperar um estado anterior em outra linha</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Regra prática</h3>
+      <ul>
+        <li>Commit local com erro → <strong>Undo commit…</strong></li>
+        <li>Commit publicado errado → <strong>Revert changes in commit</strong></li>
+        <li>Quero voltar para um ponto antigo → <strong>Create branch from commit</strong></li>
+      </ul>
+    </div>
+
+    <div class="only-int">
+      <h3>Comandos de rollback</h3>
+
+      <h4>Reverter o último commit (já publicado)</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git revert HEAD
+git push</code></pre></div>
+
+      <h4>Reverter um commit específico</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git log --oneline   <span class="tk-cmt"># pegue o hash</span>
+git revert &lt;hash&gt;
+git push</code></pre></div>
+
+      <h4>Desfazer último commit local sem perder mudanças</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git reset --soft HEAD~1</code></pre></div>
+
+      <h4>Desfazer último commit local apagando mudanças</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git reset --hard HEAD~1</code></pre></div>
+
+      <h4>Recuperar estado antigo em uma branch nova (seguro)</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git checkout -b baseline-recuperado &lt;hash&gt;</code></pre></div>
+
+      <h4>Reset com força no remoto (perigoso, só uso pessoal)</h4>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code>git reset --hard &lt;hash&gt;
+git push --force</code></pre></div>
+
+      <div class="callout danger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg>
+        <div><strong>NUNCA use <code>--force</code> em branches compartilhadas.</strong> Você pode apagar trabalho de outros sem aviso. Em equipe, sempre prefira <code>git revert</code>.</div>
+      </div>
+    </div>
+
+    <!-- ============ CONFLITOS ============ -->
+    <h2 id="conflitos"><span class="num">14</span> Conflitos de merge</h2>
+
+    <p>Acontecem quando duas pessoas (ou você em duas branches) editam a mesma linha do mesmo arquivo. O Git não sabe qual versão manter e pede que você decida.</p>
+
+    <div class="callout warn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+      <div><strong>Em projetos PBIP, conflitos são frequentes em arquivos <code>.tmdl</code> e <code>report.json</code></strong>. Para reduzir, mantenha branches curtas e faça <code>pull</code> da <code>main</code> com frequência.</div>
+    </div>
+
+    <h3>Anatomia de um conflito</h3>
+    <p>Quando há conflito, o Git insere marcações no arquivo:</p>
+    <div class="code-wrap"><pre><code><span class="tk-cmt">// dentro de um arquivo .tmdl ou .json</span>
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+medida = SUM(Vendas[Valor])
+=======
+medida = SUMX(Vendas, Vendas[Valor] * Vendas[Quantidade])
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/nova-medida</code></pre></div>
+
+    <p>Você precisa:</p>
+    <ol>
+      <li>Abrir o arquivo</li>
+      <li>Decidir qual versão manter (ou combinar as duas)</li>
+      <li>Apagar as marcações <code>&lt;&lt;&lt;</code>, <code>===</code>, <code>&gt;&gt;&gt;</code></li>
+      <li>Salvar</li>
+      <li>Commitar a resolução</li>
+    </ol>
+
+    <div class="only-int">
+      <h3>Comandos úteis</h3>
+      <div class="code-wrap"><div class="code-lang">bash</div><pre><code><span class="tk-cmt"># Ver arquivos com conflito</span>
+git status
+
+<span class="tk-cmt"># Após resolver manualmente, marcar como resolvido</span>
+git add caminho/arquivo
+git commit -m <span class="tk-str">"fix: resolve conflito de merge na medida"</span>
+
+<span class="tk-cmt"># Abortar o merge e voltar ao estado anterior</span>
+git merge --abort</code></pre></div>
+    </div>
+
+    <!-- ============ ERROS ============ -->
+    <h2 id="erros"><span class="num">15</span> Mensagens de erro frequentes</h2>
+
+    <table>
+      <thead><tr><th>Mensagem</th><th>Causa</th><th>Solução</th></tr></thead>
+      <tbody>
+        <tr><td><code>fatal: not a git repository</code></td><td>Você está fora da pasta do repo</td><td><code>cd</code> para a pasta correta</td></tr>
+        <tr><td><code>nothing to commit, working tree clean</code></td><td>Nada mudou desde o último commit</td><td>Edite alguma coisa antes de commitar</td></tr>
+        <tr><td><code>Your branch is ahead of 'origin/main' by N commits</code></td><td>Tem commits locais que não foram enviados</td><td><code>git push</code></td></tr>
+        <tr><td><code>error: failed to push some refs</code></td><td>Tem coisa nova no remoto que você não tem</td><td><code>git pull</code> primeiro, resolva conflitos, depois <code>git push</code></td></tr>
+        <tr><td><code>Updates were rejected because the tip of your branch is behind</code></td><td>Mesmo do anterior</td><td><code>git pull --rebase</code> e depois <code>git push</code></td></tr>
+        <tr><td><code>Please commit your changes or stash them before you switch branches</code></td><td>Tentou trocar de branch com mudanças não commitadas</td><td>Commitar primeiro, ou <code>git stash</code></td></tr>
+        <tr><td><code>Permission denied (publickey)</code></td><td>SSH não configurado</td><td>Use HTTPS ou configure SSH (<code>ssh-keygen</code> + adicionar ao GitHub)</td></tr>
+        <tr><td><code>Authentication failed</code></td><td>Senha/token inválido</td><td>Gere um <strong>Personal Access Token</strong> no GitHub e use como senha</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ============ PUBLICAR ============ -->
+    <h2 id="publicar"><span class="num">16</span> Publicação no Power BI Service</h2>
+
+    <div class="callout">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <div><strong>GitHub ≠ Power BI Service.</strong> Fazer <code>push</code> no GitHub <strong>não publica</strong> o relatório para os usuários. A publicação é uma etapa separada no Power BI Desktop.</div>
+    </div>
+
+    <h3>Fluxo manual recomendado</h3>
+    <ol class="steps">
+      <li class="step"><div class="step-content"><h4>Garanta que está na <code>main</code> atualizada</h4><p>O PR foi mergeado e a versão está aprovada.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Abra o <code>.pbip</code> no Power BI Desktop</h4><p>Confira que o relatório abre sem erro.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Clique em Publicar</h4><p>Botão na faixa superior. Escolha o Workspace destino.</p></div></li>
+      <li class="step"><div class="step-content"><h4>Configure no Service</h4>
+        <ul>
+          <li>Credenciais da fonte de dados</li>
+          <li>Gateway (se a fonte é local)</li>
+          <li>Agendamento de atualização</li>
+          <li>Permissões de acesso</li>
+        </ul>
+      </div></li>
+      <li class="step"><div class="step-content"><h4>Valide com um usuário final</h4><p>Peça para alguém abrir o relatório e confirmar que tudo funciona.</p></div></li>
+    </ol>
+
+    <h3>Quando publicar?</h3>
+    <p><strong>Não</strong> publique a cada commit. Publique apenas quando:</p>
+    <ul>
+      <li>A alteração foi revisada</li>
+      <li>O PR foi mergeado na <code>main</code></li>
+      <li>O relatório abre corretamente</li>
+      <li>O responsável aprovou</li>
+    </ul>
+
+    <!-- ============ AUTOMAÇÃO ============ -->
+    <h2 id="publicar-auto"><span class="num">17</span> Automação CI/CD (avançado)</h2>
+
+    <p>Para times maduros com workspaces DEV/HML/PRD, vale automatizar a publicação. Três caminhos:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h4>1. Fabric Git Integration</h4>
+        <p>Conecta um workspace do Fabric diretamente a uma branch. Sincronização nativa, sem código.</p>
+      </div>
+      <div class="card">
+        <h4>2. fabric-cicd (Python)</h4>
+        <p>Biblioteca oficial Microsoft para deploy de PBIP via GitHub Actions ou Azure DevOps.</p>
+      </div>
+      <div class="card">
+        <h4>3. Power BI REST API</h4>
+        <p>Para automação totalmente customizada com Service Principal.</p>
+      </div>
+    </div>
+
+    <div class="mermaid-wrap">
+      <pre class="mermaid">
+flowchart LR
+  A[Commit + Push] --> B[Pull Request]
+  B --> C{Review}
+  C -->|aprovado| D[Merge na main]
+  D --> E[GitHub Actions]
+  E --> F[fabric-cicd]
+  F --> G[Workspace DEV]
+  G --> H[Workspace HML]
+  H --> I[Workspace PRD]
+  style A fill:#6366f1,color:#fff
+  style I fill:#1a7f37,color:#fff
+      </pre>
+    </div>
+
+    <!-- ============ NOMENCLATURAS ============ -->
+    <h2 id="nomenclaturas"><span class="num">18</span> Nomenclaturas — padrão do projeto</h2>
+
+    <h3>Repositórios</h3>
+    <p>Use kebab-case (palavras em minúsculas separadas por hífen):</p>
+    <ul>
+      <li>✅ <code>relatorio-vendas-powerbi</code></li>
+      <li>✅ <code>painel-financeiro-2026</code></li>
+      <li>❌ <code>Relatório Vendas</code> (espaços, maiúsculas, acentos)</li>
+    </ul>
+
+    <h3>Branches</h3>
+    <p>Padrão: <code>tipo/descricao-curta</code></p>
+    <div class="code-wrap"><pre><code>feature/dashboard-vendas
+feature/medidas-faturamento
+fix/correcao-relacionamento-produto
+fix/ajuste-calculo-margem
+hotfix/erro-publicacao-producao
+chore/ajuste-gitignore-powerbi
+docs/atualiza-readme-projeto
+refactor/medidas-receita</code></pre></div>
+
+    <h3>Commits</h3>
+    <p>Padrão: <code>tipo: descrição objetiva</code></p>
+    <div class="code-wrap"><pre><code>feat: adiciona página de análise de vendas
+fix: corrige relacionamento entre produto e venda
+chore: adiciona gitignore para arquivos Power BI
+docs: atualiza instruções de publicação no service
+refactor: reorganiza medidas de receita
+style: ajusta layout da página executivo</code></pre></div>
+
+    <h3>Boas práticas gerais</h3>
+    <ul>
+      <li>Sem espaços, acentos ou caracteres especiais em nomes técnicos</li>
+      <li>Hífen (<code>-</code>) para separar palavras, nunca <code>_</code></li>
+      <li>Tudo em <strong>minúsculas</strong></li>
+      <li>Nome curto (até 50 caracteres) e descritivo</li>
+    </ul>
+
+    <!-- ============ GLOSSARIO ============ -->
+    <h2 id="glossario"><span class="num">19</span> Glossário inglês ↔ português</h2>
+
+    <table>
+      <thead><tr><th>Inglês</th><th>Português</th><th>Explicação</th></tr></thead>
+      <tbody>
+        <tr><td>Repository</td><td>Repositório</td><td>Local onde o projeto fica salvo</td></tr>
+        <tr><td>Main</td><td>Principal</td><td>Branch oficial e estável</td></tr>
+        <tr><td>Branch</td><td>Ramificação</td><td>Linha de trabalho separada</td></tr>
+        <tr><td>Commit</td><td>Registro de alteração</td><td>Ponto salvo no histórico</td></tr>
+        <tr><td>Push</td><td>Enviar</td><td>Manda commits locais para o GitHub</td></tr>
+        <tr><td>Pull</td><td>Baixar atualização</td><td>Traz mudanças do GitHub</td></tr>
+        <tr><td>Fetch</td><td>Consultar atualizações</td><td>Verifica sem aplicar</td></tr>
+        <tr><td>Clone</td><td>Clonar</td><td>Baixar repo conectado ao GitHub</td></tr>
+        <tr><td>Pull Request</td><td>Solicitação de revisão</td><td>Pedido de merge com revisão</td></tr>
+        <tr><td>Merge</td><td>Mesclar</td><td>Juntar duas branches</td></tr>
+        <tr><td>Stage / Staged</td><td>Preparado</td><td>Arquivos selecionados para o commit</td></tr>
+        <tr><td>Unstage</td><td>Despreparar</td><td>Tirar do commit antes de confirmar</td></tr>
+        <tr><td>Publish branch</td><td>Publicar branch</td><td>Criar branch no remoto</td></tr>
+        <tr><td>Workspace</td><td>Espaço de trabalho</td><td>Área no Power BI Service</td></tr>
+        <tr><td>Publish</td><td>Publicar</td><td>Enviar relatório para o Service</td></tr>
+        <tr><td>Semantic Model</td><td>Modelo semântico</td><td>Modelo de dados do relatório</td></tr>
+        <tr><td>Report</td><td>Relatório</td><td>Camada visual</td></tr>
+        <tr><td>PBIP</td><td>Projeto Power BI</td><td>Formato versionável (pasta)</td></tr>
+        <tr><td>PBIX</td><td>Arquivo Power BI</td><td>Binário tradicional (não versionar)</td></tr>
+        <tr><td>TMDL</td><td>Tabular Model Definition Language</td><td>Formato textual do modelo semântico</td></tr>
+        <tr><td>Hash / SHA</td><td>Identificador do commit</td><td>Código único de cada commit</td></tr>
+        <tr><td>HEAD</td><td>Cabeça</td><td>Aponta para o commit atual</td></tr>
+        <tr><td>Origin</td><td>Origem</td><td>Apelido padrão do repo remoto</td></tr>
+        <tr><td>Conflict</td><td>Conflito</td><td>Mesma linha alterada em branches diferentes</td></tr>
+        <tr><td>Stash</td><td>Esconderijo</td><td>Guarda mudanças temporariamente</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ============ TEMPLATES ============ -->
+    <h2 id="templates"><span class="num">20</span> Templates README para Power BI</h2>
+
+    <div class="only-ini">
+      <h3>Template Iniciante</h3>
+      <div class="code-wrap"><div class="code-lang">markdown</div><button class="code-copy" onclick="copyCode(this)">📋 Copiar</button><pre><code># Nome do Projeto Power BI
+
+## O que este projeto faz
+Breve descrição (1-2 frases) do que o relatório mostra.
+
+## Como abrir
+1. Abrir o arquivo `Projeto.pbip` no Power BI Desktop
+2. Aguardar o carregamento do modelo
+3. Atualizar dados se necessário
+
+## Como contribuir
+1. Criar uma branch: `feature/sua-mudanca`
+2. Fazer alterações e salvar
+3. Commit: `feat: descrição da mudança`
+4. Push da branch
+5. Abrir Pull Request
+
+## Regras importantes
+- Não versionar `.pbix`
+- Sempre fazer push depois do commit
+- Usar branch para mudanças grandes
+
+## Responsável
+Nome: [Seu nome]
+E-mail: [seu@email.com]</code></pre></div>
+    </div>
+
+    <div class="only-int">
+      <h3>Template Intermediário</h3>
+      <div class="code-wrap"><div class="code-lang">markdown</div><button class="code-copy" onclick="copyCode(this)">📋 Copiar</button><pre><code># Nome do Projeto Power BI
+
+## Objetivo
+Descreva o objetivo de negócio do relatório e o público-alvo.
+
+## Stack
+- Power BI Desktop (PBIP habilitado)
+- TMDL para modelo semântico
+- Git + GitHub para versionamento
+- VS Code com extensões GitLens, Git Graph, Power BI TMDL
+- Power BI Service (workspace: `nome-do-workspace`)
+
+## Estrutura do projeto
+```
+Projeto/
+├── Projeto.pbip
+├── Projeto.Report/
+│   └── definition/
+├── Projeto.SemanticModel/
+│   └── definition/
+├── README.md
+└── .gitignore
+```
+
+## Fluxo de trabalho
+1. `git checkout main && git pull`
+2. `git checkout -b feature/sua-mudanca`
+3. Editar no Power BI Desktop e salvar
+4. `git add . && git commit -m "feat: descrição"`
+5. `git push -u origin feature/sua-mudanca`
+6. Abrir Pull Request, aguardar review
+7. Merge na main após aprovação
+8. Publicar manualmente no Power BI Service (versão aprovada)
+
+## Convenção de commits
+| Tipo | Uso |
+|---|---|
+| feat | Nova funcionalidade |
+| fix | Correção |
+| refactor | Reorganização |
+| docs | Documentação |
+| chore | Ajuste técnico |
+
+## Workspaces
+- DEV: `workspace-dev-relatorio`
+- HML: `workspace-hml-relatorio`
+- PRD: `workspace-prd-relatorio`
+
+## Fontes de dados
+- SQL Server: `servidor.empresa.local`
+- Gateway: `Gateway-Corporativo-01`
+
+## Responsável técnico
+Nome: [Seu nome]
+E-mail: [seu@email.com]
+Data da última revisão: AAAA-MM-DD</code></pre></div>
+    </div>
+
+    <!-- ============ CHEATSHEET ============ -->
+    <h2 id="cheatsheet"><span class="num">21</span> Cheatsheet final</h2>
+
+    <div class="only-ini">
+      <h3>GitHub Desktop — onde clicar</h3>
+      <div class="cheat-grid">
+        <div class="cheat">
+          <h4>📁 Trocar repositório</h4>
+          <div class="cheat-row"><span>Topo esquerdo: Current repository</span></div>
+        </div>
+        <div class="cheat">
+          <h4>🌿 Trocar branch</h4>
+          <div class="cheat-row"><span>Topo: Current branch → escolher</span></div>
+        </div>
+        <div class="cheat">
+          <h4>➕ Nova branch</h4>
+          <div class="cheat-row"><span>Current branch → New branch</span></div>
+        </div>
+        <div class="cheat">
+          <h4>💾 Fazer commit</h4>
+          <div class="cheat-row"><span>Aba Changes → mensagem → Commit to ...</span></div>
+        </div>
+        <div class="cheat">
+          <h4>⬆️ Push</h4>
+          <div class="cheat-row"><span>Botão Push origin no topo</span></div>
+        </div>
+        <div class="cheat">
+          <h4>⬇️ Pull</h4>
+          <div class="cheat-row"><span>Botão Pull origin / Fetch origin</span></div>
+        </div>
+        <div class="cheat">
+          <h4>↩️ Desfazer último commit</h4>
+          <div class="cheat-row"><span>History → botão direito → Undo commit</span></div>
+        </div>
+        <div class="cheat">
+          <h4>🔄 Reverter publicado</h4>
+          <div class="cheat-row"><span>History → direito → Revert changes in commit</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="only-int">
+      <h3>Comandos essenciais — terminal</h3>
+      <div class="cheat-grid">
+        <div class="cheat">
+          <h4>📥 Iniciar trabalho do dia</h4>
+          <div class="cheat-row"><code>git checkout main</code></div>
+          <div class="cheat-row"><code>git pull</code></div>
+          <div class="cheat-row"><code>git checkout -b feature/X</code></div>
+        </div>
+        <div class="cheat">
+          <h4>💾 Commit + push</h4>
+          <div class="cheat-row"><code>git status</code></div>
+          <div class="cheat-row"><code>git add .</code></div>
+          <div class="cheat-row"><code>git commit -m "feat: ..."</code></div>
+          <div class="cheat-row"><code>git push -u origin feature/X</code></div>
+        </div>
+        <div class="cheat">
+          <h4>🔍 Inspecionar histórico</h4>
+          <div class="cheat-row"><code>git log --oneline --graph -10</code></div>
+          <div class="cheat-row"><code>git diff HEAD~1</code></div>
+          <div class="cheat-row"><code>git show &lt;hash&gt;</code></div>
+        </div>
+        <div class="cheat">
+          <h4>↩️ Rollback</h4>
+          <div class="cheat-row"><code>git revert HEAD</code></div>
+          <div class="cheat-row"><code>git reset --soft HEAD~1</code></div>
+          <div class="cheat-row"><code>git checkout -b backup &lt;hash&gt;</code></div>
+        </div>
+        <div class="cheat">
+          <h4>🧹 Limpar / arquivar</h4>
+          <div class="cheat-row"><code>git stash</code></div>
+          <div class="cheat-row"><code>git stash pop</code></div>
+          <div class="cheat-row"><code>git rm --cached arquivo</code></div>
+        </div>
+        <div class="cheat">
+          <h4>🌿 Branches</h4>
+          <div class="cheat-row"><code>git branch -a</code></div>
+          <div class="cheat-row"><code>git branch -d antiga</code></div>
+          <div class="cheat-row"><code>git push origin --delete antiga</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRASE FINAL -->
+    <div class="callout success" style="margin-top:48px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+      <div><strong>Frase para fixar:</strong> "O GitHub controla as versões. O Power BI Service entrega o relatório para os usuários. Fazer push no GitHub não publica automaticamente no Service, a menos que exista uma automação configurada."</div>
+    </div>
+
+    <footer class="footer">
+      <p>Manual Git para Power BI · v5 · 2026</p>
+      <p>Fontes: Microsoft Learn (PBIP, Git Integration, fabric-cicd) · <a href="https://docs.github.com/pt/desktop/overview/about-github-desktop" target="_blank">docs.github.com/desktop</a></p>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// ============== THEME ==============
+const root = document.documentElement;
+const body = document.body;
+const iconSun = document.getElementById('iconSun');
+const iconMoon = document.getElementById('iconMoon');
+
+function applyTheme(t){
+  body.setAttribute('data-theme', t);
+  iconSun.style.display = t === 'dark' ? 'block' : 'none';
+  iconMoon.style.display = t === 'dark' ? 'none' : 'block';
+  try{ localStorage.setItem('manualGitTheme', t); }catch(e){}
+  // Re-render mermaid for new theme
+  if (window.mermaid) {
+    mermaid.initialize({startOnLoad:false, theme: t === 'dark' ? 'dark' : 'default', securityLevel: 'loose', flowchart:{curve:'basis'}});
+    document.querySelectorAll('.mermaid').forEach(el => {
+      if (el.dataset.original) el.innerHTML = el.dataset.original;
+      else el.dataset.original = el.innerHTML;
+      el.removeAttribute('data-processed');
+    });
+    mermaid.run({nodes: document.querySelectorAll('.mermaid')});
+  }
+}
+function toggleTheme(){
+  applyTheme(body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+let savedTheme = 'light';
+try{ savedTheme = localStorage.getItem('manualGitTheme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }catch(e){}
+applyTheme(savedTheme);
+
+// ============== PROFILE ==============
+const btnIni = document.getElementById('btnIni');
+const btnInt = document.getElementById('btnInt');
+const bannerTitle = document.getElementById('bannerTitle');
+const bannerDesc = document.getElementById('bannerDesc');
+const bannerIcon = document.getElementById('bannerIcon');
+
+function setProfile(p){
+  body.setAttribute('data-profile', p);
+  btnIni.classList.toggle('active', p === 'iniciante');
+  btnInt.classList.toggle('active', p === 'intermediario');
+  if (p === 'iniciante') {
+    bannerTitle.textContent = 'Você está no perfil Iniciante';
+    bannerDesc.innerHTML = 'Foco em <strong>GitHub Desktop</strong> e <strong>GitHub Web</strong>. Use o toggle no topo para alternar para <strong>Intermediário</strong> (VS Code, PowerShell e Bash).';
+    bannerIcon.innerHTML = '<path d="M12 2 4 7v10l8 5 8-5V7z"></path>';
+  } else {
+    bannerTitle.textContent = 'Você está no perfil Intermediário';
+    bannerDesc.innerHTML = 'Foco em <strong>VS Code</strong>, <strong>PowerShell</strong> e <strong>Bash</strong>. Comandos completos, fluxo de PR e CI/CD. Use o toggle para voltar a <strong>Iniciante</strong>.';
+    bannerIcon.innerHTML = '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>';
+  }
+  try{ localStorage.setItem('manualGitProfile', p); }catch(e){}
+  // Recalcular TOC ativo após o layout reflow
+  if (typeof updateActiveTOC === 'function') {
+    requestAnimationFrame(() => requestAnimationFrame(updateActiveTOC));
+  }
+}
+let savedProfile = 'iniciante';
+try{ savedProfile = localStorage.getItem('manualGitProfile') || 'iniciante'; }catch(e){}
+setProfile(savedProfile);
+
+// ============== COPY CODE ==============
+function copyCode(btn){
+  const pre = btn.parentElement.querySelector('pre');
+  if (!pre) return;
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copiar'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+// Add copy buttons to all code blocks not yet wrapped
+document.querySelectorAll('pre').forEach(pre => {
+  if (pre.classList.contains('mermaid')) return;
+  if (pre.parentElement.classList.contains('code-wrap')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'code-wrap';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+  const btn = document.createElement('button');
+  btn.className = 'code-copy';
+  btn.textContent = '📋 Copiar';
+  btn.onclick = function(){ copyCode(btn); };
+  wrap.appendChild(btn);
+});
+
+// ============== TOC ACTIVE LINK ==============
+const tocLinks = document.querySelectorAll('.toc-link');
+const sections = Array.from(tocLinks).map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function isVisible(el){
+  // Hidden elements (display:none) have offsetParent === null
+  if (!el || el.offsetParent === null) return false;
+  // Walk up to ensure no ancestor is display:none
+  let p = el;
+  while (p && p !== document.body){
+    const cs = getComputedStyle(p);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    p = p.parentElement;
+  }
+  return true;
+}
+function updateActiveTOC(){
+  const scrollPos = window.scrollY + 120;
+  const visibleSections = sections.filter(isVisible);
+  if (visibleSections.length === 0) return;
+  let active = visibleSections[0];
+  for (const s of visibleSections){ if (s.offsetTop <= scrollPos) active = s; }
+  tocLinks.forEach(a => {
+    const target = document.querySelector(a.getAttribute('href'));
+    a.classList.toggle('active', target === active);
+  });
+}
+window.addEventListener('scroll', updateActiveTOC, {passive: true});
+updateActiveTOC();
+
+// ============== SEARCH ==============
+const searchInput = document.getElementById('searchInput');
+const allSearchableSections = document.querySelectorAll('.main h2, .main h3, .main h4, .main p, .main li, .main td, .main code');
+searchInput.addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  const sections = document.querySelectorAll('.main > h2');
+  if (!q) {
+    document.querySelectorAll('.main *').forEach(el => el.classList.remove('search-hidden'));
+    return;
+  }
+  // For each h2 section, check if any descendant matches; if not, hide the whole section
+  let h2 = null;
+  let blockEls = [];
+  const sectionMap = [];
+  document.querySelectorAll('.main > *').forEach(el => {
+    if (el.tagName === 'H2') {
+      if (h2) sectionMap.push({h2, els: blockEls});
+      h2 = el; blockEls = [el];
+    } else {
+      blockEls.push(el);
+    }
+  });
+  if (h2) sectionMap.push({h2, els: blockEls});
+  sectionMap.forEach(({h2, els}) => {
+    const matches = els.some(el => el.textContent.toLowerCase().includes(q));
+    els.forEach(el => el.classList.toggle('search-hidden', !matches));
+  });
+});
+
+// ============== KEYBOARD SHORTCUTS ==============
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 't' || e.key === 'T') toggleTheme();
+  if (e.key === '/') { e.preventDefault(); searchInput.focus(); }
+  if (e.key === '1') setProfile('iniciante');
+  if (e.key === '2') setProfile('intermediario');
+});
+
+// ============== MERMAID ==============
+mermaid.initialize({
+  startOnLoad: true,
+  theme: savedTheme === 'dark' ? 'dark' : 'default',
+  securityLevel: 'loose',
+  flowchart: {curve: 'basis', useMaxWidth: true},
+  gitGraph: {showBranches: true, showCommitLabel: true}
+});
+</script>
+</body>
+</html>
